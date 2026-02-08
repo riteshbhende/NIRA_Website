@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown, Phone, Mail, MapPin } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import logo from '../assets/logo.svg';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -95,26 +96,20 @@ const Navbar = () => {
                 {/* Logo */}
                 <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <motion.div
-                        whileHover={{ scale: 1.1, rotate: 10 }}
-                        whileTap={{ scale: 0.9 }}
-                        style={{
-                            width: '40px',
-                            height: '40px',
-                            background: 'var(--primary-color)',
-                            borderRadius: '4px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: 'black',
-                            fontWeight: 'bold',
-                            fontSize: '1.2rem'
-                        }}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        style={{ display: 'flex', alignItems: 'center' }}
                     >
-                        N
+                        <img
+                            src={logo}
+                            alt="NIRA Industries"
+                            style={{
+                                height: '50px',
+                                width: 'auto',
+                                display: 'block'
+                            }}
+                        />
                     </motion.div>
-                    <span style={{ fontSize: '1.5rem', fontWeight: 'bold', color: logoColor, fontFamily: 'var(--font-heading)' }}>
-                        NIRA IND.
-                    </span>
                 </Link>
 
                 {/* Desktop Menu */}

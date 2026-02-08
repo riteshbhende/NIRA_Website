@@ -50,24 +50,45 @@ const SectionWithVideoBackground = () => {
     return (
         <section id="key-facts" ref={containerRef} className="section" style={{ position: 'relative', overflow: 'hidden', color: 'white' }}>
             {/* Background Video */}
-            <video
-                ref={videoRef}
-                loop
-                muted
-                playsInline
+            <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 1 }}
                 style={{
                     position: 'absolute',
                     top: 0,
                     left: 0,
                     width: '100%',
                     height: '100%',
-                    objectFit: 'cover',
                     zIndex: -2,
-                    filter: 'brightness(0.4)' // Darken video for text readability
                 }}
             >
-                <source src="/videos/Home 2.mp4" type="video/mp4" />
-            </video>
+                <video
+                    ref={videoRef}
+                    loop
+                    muted
+                    playsInline
+                    poster="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80"
+                    onLoadedData={() => {
+                        if (videoRef.current) {
+                            videoRef.current.style.opacity = 1;
+                        }
+                    }}
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        filter: 'brightness(0.4)', // Darken video for text readability
+                        opacity: 0, // Start hidden, fade in on load
+                        transition: 'opacity 1s ease-in-out'
+                    }}
+                >
+                    <source src="/videos/Home 2.webm" type="video/webm" />
+                </video>
+            </motion.div>
 
             <div className="container" style={{ position: 'relative', zIndex: 1 }}>
                 <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
@@ -136,23 +157,36 @@ const Home = () => {
                 color: 'white'
             }}>
                 {/* Background Video */}
-                <video
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        zIndex: -2
-                    }}
-                >
-                    <source src="/videos/Home 1.mp4" type="video/mp4" />
-                </video>
+                <div style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100%',
+                    zIndex: -2,
+                    background: `url('https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&q=80') center/cover no-repeat` // Poster fallback
+                }}>
+                    <video
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        poster="https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&q=80"
+                        onLoadedData={(e) => e.target.style.opacity = 1}
+                        style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                            opacity: 0, // Start hidden
+                            transition: 'opacity 1s ease-in-out'
+                        }}
+                    >
+                        <source src="/videos/Home 1.webm" type="video/webm" />
+                    </video>
+                </div>
 
                 {/* Overlay */}
                 <div style={{
@@ -289,37 +323,134 @@ const Home = () => {
 
                     <div className="grid grid-3">
                         {[
-                            { title: 'CNC Wire Bending', icon: Settings, desc: 'Complex 2D & 3D wire forms with high precision.' },
-                            { title: 'Rod Bending', icon: ShieldCheck, desc: 'Heavy-duty rod bending and end forming capabilities.' },
-                            { title: 'Stamping & Pressing', icon: Settings, desc: 'High-volume metal stamping and pressing components.' },
-                            { title: 'Tube Bending', icon: ShieldCheck, desc: 'CNC Tube and Pipe bending for structural applications.' },
-                            { title: 'Spring Assembly', icon: Settings, desc: 'Zig-zag springs and seat assembly welding.' },
-                            { title: 'Custom Fabrication', icon: ShieldCheck, desc: 'Tailored solutions for specific client requirements.' },
+                            {
+                                title: 'CNC Wire Bending',
+                                image: '/images/CNC_wires.png',
+                                desc: 'Complex 2D & 3D wire forms with high precision.'
+                            },
+                            {
+                                title: 'Rod Bending',
+                                image: '/images/CNC_road_assembly.jpg.jpeg',
+                                desc: 'Heavy-duty rod bending and end forming capabilities.'
+                            },
+                            {
+                                title: 'Stamping & Pressing',
+                                image: '/images/stamping.png',
+                                desc: 'High-volume metal stamping and pressing components.'
+                            },
+                            {
+                                title: 'Tube Bending',
+                                image: '/images/foam_wire_final.jpg.jpeg',
+                                desc: 'CNC Tube and Pipe bending for structural applications.'
+                            },
+                            {
+                                title: 'Spring Assembly',
+                                image: '/images/product-zigzag.jpg.jpeg',
+                                desc: 'Zig-zag springs and seat assembly welding.'
+                            },
+                            {
+                                title: 'Custom Fabrication',
+                                image: '/images/Custom_bent.jpg.jpeg',
+                                desc: 'Tailored solutions for specific client requirements.'
+                            },
                         ].map((product, idx) => (
                             <motion.div
                                 key={idx}
-                                className="card"
-                                whileHover={{ y: -10, borderColor: 'var(--accent-color)' }}
-                                style={{ border: '1px solid #e2e8f0' }}
+                                className="product-card"
+                                initial="rest"
+                                whileHover="hover"
+                                animate="rest"
+                                style={{
+                                    position: 'relative',
+                                    height: '350px',
+                                    borderRadius: '12px',
+                                    overflow: 'hidden',
+                                    boxShadow: '0 10px 30px -10px rgba(0,0,0,0.3)',
+                                    cursor: 'pointer'
+                                }}
                             >
-                                <div style={{
-                                    background: 'rgba(255, 192, 61, 0.1)',
-                                    width: '60px',
-                                    height: '60px',
-                                    borderRadius: '50%',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    marginBottom: '1.5rem',
-                                    color: 'var(--accent-color)'
-                                }}>
-                                    <product.icon size={32} />
-                                </div>
-                                <h3 style={{ color: 'var(--text-heading)' }}>{product.title}</h3>
-                                <p style={{ color: 'var(--text-dark)' }}>{product.desc}</p>
-                                <a href="#" style={{ color: 'var(--accent-color)', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1rem' }}>
-                                    View Details <ArrowRight size={16} />
-                                </a>
+                                {/* Background Image with Zoom Effect */}
+                                <motion.div
+                                    style={{
+                                        width: '100%',
+                                        height: '100%'
+                                    }}
+                                    variants={{
+                                        rest: { scale: 1 },
+                                        hover: { scale: 1.1 }
+                                    }}
+                                    transition={{ duration: 0.5 }}
+                                >
+                                    <img
+                                        src={product.image}
+                                        alt={product.title}
+                                        loading="lazy"
+                                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                    />
+                                </motion.div>
+
+                                {/* Default Title Overlay (Visible initially) */}
+                                <motion.div
+                                    variants={{
+                                        rest: { opacity: 1, y: 0 },
+                                        hover: { opacity: 0, y: 20 }
+                                    }}
+                                    transition={{ duration: 0.3 }}
+                                    style={{
+                                        position: 'absolute',
+                                        bottom: 0,
+                                        left: 0,
+                                        right: 0,
+                                        padding: '1.5rem',
+                                        background: 'linear-gradient(to top, rgba(0,0,0,0.8), transparent)',
+                                        zIndex: 1
+                                    }}
+                                >
+                                    <h3 style={{ margin: 0, color: 'white', fontSize: '1.5rem', fontWeight: 'bold' }}>{product.title}</h3>
+                                </motion.div>
+
+                                {/* Hover Overlay with Details (The "Shadow Effect") */}
+                                <motion.div
+                                    variants={{
+                                        rest: { opacity: 0 },
+                                        hover: { opacity: 1 }
+                                    }}
+                                    transition={{ duration: 0.3 }}
+                                    style={{
+                                        position: 'absolute',
+                                        inset: 0,
+                                        background: 'rgba(0, 0, 0, 0.75)', // Strong shadow overlay
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        justifyContent: 'center', // Center content vertically
+                                        alignItems: 'center',
+                                        textAlign: 'center',
+                                        padding: '2rem',
+                                        zIndex: 2
+                                    }}
+                                >
+                                    <motion.h3
+                                        variants={{
+                                            rest: { y: 20, opacity: 0 },
+                                            hover: { y: 0, opacity: 1 }
+                                        }}
+                                        transition={{ duration: 0.4, delay: 0.1 }}
+                                        style={{ color: 'var(--primary-color)', marginBottom: '1rem', fontSize: '1.8rem', fontWeight: 'bold' }}
+                                    >
+                                        {product.title}
+                                    </motion.h3>
+                                    <motion.p
+                                        variants={{
+                                            rest: { y: 20, opacity: 0 },
+                                            hover: { y: 0, opacity: 1 }
+                                        }}
+                                        transition={{ duration: 0.4, delay: 0.2 }}
+                                        style={{ color: 'white', marginBottom: '2rem', fontSize: '1.1rem', lineHeight: '1.6' }}
+                                    >
+                                        {product.desc}
+                                    </motion.p>
+
+                                </motion.div>
                             </motion.div>
                         ))}
                     </div>
@@ -340,7 +471,11 @@ const Home = () => {
                         <h2 style={{ color: 'var(--primary-color)' }}>Client Testimonials</h2>
                     </div>
                     <div className="grid grid-2">
-                        <div style={{ background: '#FFFBF0', padding: '2rem', borderRadius: '8px', border: '1px solid var(--primary-color)' }}>
+                        <motion.div
+                            whileHover={{ y: -10, boxShadow: '0 20px 40px rgba(0,0,0,0.2)', scale: 1.02 }}
+                            transition={{ duration: 0.3 }}
+                            style={{ background: '#FFFBF0', padding: '2rem', borderRadius: '8px', border: '1px solid var(--primary-color)', cursor: 'pointer' }}
+                        >
                             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', color: 'var(--primary-color)' }}>
                                 {[...Array(5)].map((_, i) => <span key={i}>★</span>)}
                             </div>
@@ -349,8 +484,12 @@ const Home = () => {
                             </p>
                             <h4 style={{ marginBottom: '0', color: 'black' }}>Satish Sen</h4>
                             <span style={{ fontSize: '0.9rem', color: '#666', fontWeight: '600' }}>Plant Head, AutoCorp</span>
-                        </div>
-                        <div style={{ background: '#FFFBF0', padding: '2rem', borderRadius: '8px', border: '1px solid var(--primary-color)' }}>
+                        </motion.div>
+                        <motion.div
+                            whileHover={{ y: -10, boxShadow: '0 20px 40px rgba(0,0,0,0.2)', scale: 1.02 }}
+                            transition={{ duration: 0.3 }}
+                            style={{ background: '#FFFBF0', padding: '2rem', borderRadius: '8px', border: '1px solid var(--primary-color)', cursor: 'pointer' }}
+                        >
                             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', color: 'var(--primary-color)' }}>
                                 {[...Array(5)].map((_, i) => <span key={i}>★</span>)}
                             </div>
@@ -359,7 +498,7 @@ const Home = () => {
                             </p>
                             <h4 style={{ marginBottom: '0', color: 'black' }}>Ankita Shah</h4>
                             <span style={{ fontSize: '0.9rem', color: '#666', fontWeight: '600' }}>Quality Assurance Manager</span>
-                        </div>
+                        </motion.div>
                     </div>
                 </div>
             </section>
@@ -391,13 +530,36 @@ const Home = () => {
             </section>
 
             {/* CTA */}
-            <section className="section section-light" style={{ textAlign: 'center', background: 'var(--primary-color)', color: 'black' }}>
+            <section className="section" style={{
+                textAlign: 'center',
+                background: `linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80') center/cover fixed no-repeat`,
+                color: 'white',
+                padding: '6rem 0'
+            }}>
                 <div className="container">
-                    <h2 style={{ color: 'black', marginBottom: '1rem' }}>Ready to partner with us?</h2>
-                    <p style={{ fontSize: '1.2rem', marginBottom: '2rem', color: '#1a1a1a', fontWeight: '500' }}>Contact us today for a quote or to discuss your manufacturing needs.</p>
-                    <button className="btn" style={{ background: 'black', color: 'white', padding: '1rem 3rem', fontSize: '1.2rem', fontWeight: 'bold', border: 'none' }}>
-                        Get in Touch
-                    </button>
+                    <h2 style={{ color: 'var(--primary-color)', marginBottom: '1.5rem', fontSize: '2.5rem', fontWeight: 'bold' }}>Ready to partner with us?</h2>
+                    <p style={{ fontSize: '1.25rem', marginBottom: '2.5rem', color: 'rgba(255,255,255,0.9)', maxWidth: '600px', margin: '0 auto 2.5rem' }}>
+                        Contact us today for a quote or to discuss your specific manufacturing requirements.
+                    </p>
+                    <Link to="/contact" style={{ textDecoration: 'none' }}>
+                        <motion.div
+                            className="btn"
+                            whileHover={{ scale: 1.05, backgroundColor: 'var(--primary-color)', color: 'black' }}
+                            whileTap={{ scale: 0.95 }}
+                            initial={{ backgroundColor: 'transparent', color: 'var(--primary-color)', border: '2px solid var(--primary-color)' }}
+                            transition={{ duration: 0.2 }}
+                            style={{
+                                padding: '1rem 3rem',
+                                fontSize: '1.2rem',
+                                fontWeight: 'bold',
+                                borderRadius: '50px',
+                                cursor: 'pointer',
+                                display: 'inline-block'
+                            }}
+                        >
+                            Get in Touch
+                        </motion.div>
+                    </Link>
                 </div>
             </section>
         </>

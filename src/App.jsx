@@ -1,10 +1,11 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import { About, Products, Clients, Contact, Career } from './pages/Pages';
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import Loader from './components/Loader';
 
 // ScrollToTop component to handle scroll behavior on route change
 const ScrollToTop = () => {
@@ -27,9 +28,22 @@ const ScrollToTop = () => {
 };
 
 function App() {
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 2500); // Loader active for 2.5 seconds
+
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <Router>
       <ScrollToTop />
+      <AnimatePresence>
+        {loading && <Loader />}
+      </AnimatePresence>
       <div className="app-layout">
         <Navbar />
         <main>

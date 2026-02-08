@@ -8,7 +8,7 @@ const Contact = () => {
         <div className="page-wrapper">
             {/* Page Header */}
             <section style={{
-                background: 'var(--text-heading)',
+                background: `linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&q=80') center/cover fixed no-repeat`,
                 color: 'white',
                 padding: '8rem 0 4rem',
                 textAlign: 'center'
@@ -21,7 +21,7 @@ const Contact = () => {
                     >
                         Contact <span style={{ color: 'var(--primary-color)' }}>Us</span>
                     </motion.h1>
-                    <p style={{ fontSize: '1.2rem', opacity: 0.9, maxWidth: '600px', margin: '0 auto' }}>
+                    <p style={{ color: 'white', fontSize: '1.2rem', opacity: 0.9, maxWidth: '600px', margin: '0 auto' }}>
                         Get in touch with us for quotes, inquiries, or just to say hello.
                     </p>
                 </div>

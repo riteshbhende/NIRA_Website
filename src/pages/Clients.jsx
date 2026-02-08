@@ -1,14 +1,14 @@
 import { motion } from 'framer-motion';
 import LogoLoop from '../components/LogoLoop';
-import { SiReact, SiNextdotjs, SiTypescript, SiTailwindcss } from 'react-icons/si';
+import { SiHonda, SiTesla, SiFord, SiBmw, SiToyota, SiVolkswagen } from 'react-icons/si';
 
 const clientLogos = [
-    { node: <SiReact size={40} color="#61DAFB" />, title: "AutoCorp", href: "#" },
-    { node: <SiNextdotjs size={40} color="black" />, title: "TechMech", href: "#" },
-    { node: <SiTypescript size={40} color="#3178C6" />, title: "PrecisionWorks", href: "#" },
-    { node: <SiTailwindcss size={40} color="#06B6D4" />, title: "FutureInd", href: "#" },
-    { node: <SiReact size={40} color="#FFC03D" />, title: "AmberSteel", href: "#" },
-    { node: <SiNextdotjs size={40} color="#333" />, title: "IronStrong", href: "#" },
+    { node: <SiTesla size={40} color="#E82127" />, title: "Tesla", href: "#" },
+    { node: <SiFord size={40} color="#003478" />, title: "Ford", href: "#" },
+    { node: <SiBmw size={40} color="#0066B1" />, title: "BMW", href: "#" },
+    { node: <SiHonda size={40} color="#000000" />, title: "Honda", href: "#" },
+    { node: <SiToyota size={40} color="#EB0A1E" />, title: "Toyota", href: "#" },
+    { node: <SiVolkswagen size={40} color="#001E50" />, title: "Volkswagen", href: "#" },
 ];
 
 const Clients = () => {
@@ -16,7 +16,7 @@ const Clients = () => {
         <div className="page-wrapper">
             {/* Page Header */}
             <section style={{
-                background: 'var(--text-heading)',
+                background: `linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&q=80') center/cover fixed no-repeat`,
                 color: 'white',
                 padding: '8rem 0 4rem',
                 textAlign: 'center'
@@ -29,7 +29,7 @@ const Clients = () => {
                     >
                         Our <span style={{ color: 'var(--primary-color)' }}>Clients</span>
                     </motion.h1>
-                    <p style={{ fontSize: '1.2rem', opacity: 0.9, maxWidth: '600px', margin: '0 auto' }}>
+                    <p style={{ color: 'white', fontSize: '1.2rem', opacity: 0.9, maxWidth: '600px', margin: '0 auto' }}>
                         Partnering with industry leaders to deliver excellence.
                     </p>
                 </div>
@@ -68,8 +68,16 @@ const Clients = () => {
                     </div>
                     <div className="grid grid-2">
                         <motion.div
-                            whileHover={{ y: -5 }}
-                            style={{ background: 'white', padding: '2.5rem', borderRadius: '12px', boxShadow: '0 5px 15px rgba(0,0,0,0.05)' }}
+                            whileHover={{ y: -10, borderColor: 'var(--primary-color)', boxShadow: '0 10px 30px rgba(0,0,0,0.1)' }}
+                            transition={{ duration: 0.3 }}
+                            style={{
+                                background: 'white',
+                                padding: '2.5rem',
+                                borderRadius: '12px',
+                                boxShadow: '0 5px 15px rgba(0,0,0,0.05)',
+                                border: '1px solid transparent',
+                                cursor: 'pointer'
+                            }}
                         >
                             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', color: 'var(--primary-color)' }}>
                                 {[...Array(5)].map((_, i) => <span key={i}>★</span>)}
@@ -81,8 +89,16 @@ const Clients = () => {
                             <span style={{ fontSize: '0.9rem', color: '#666', fontWeight: '600' }}>Plant Head, AutoCorp</span>
                         </motion.div>
                         <motion.div
-                            whileHover={{ y: -5 }}
-                            style={{ background: 'white', padding: '2.5rem', borderRadius: '12px', boxShadow: '0 5px 15px rgba(0,0,0,0.05)' }}
+                            whileHover={{ y: -10, borderColor: 'var(--primary-color)', boxShadow: '0 10px 30px rgba(0,0,0,0.1)' }}
+                            transition={{ duration: 0.3 }}
+                            style={{
+                                background: 'white',
+                                padding: '2.5rem',
+                                borderRadius: '12px',
+                                boxShadow: '0 5px 15px rgba(0,0,0,0.05)',
+                                border: '1px solid transparent',
+                                cursor: 'pointer'
+                            }}
                         >
                             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', color: 'var(--primary-color)' }}>
                                 {[...Array(5)].map((_, i) => <span key={i}>★</span>)}
