@@ -41,7 +41,7 @@ const StyledWrapper = styled.div`
     display: block;
     margin-left: 0.5em; 
     transition: all 0.3s ease-in-out;
-    font-weight: bold;
+    font-weight: 200;
   }
 
   button svg {

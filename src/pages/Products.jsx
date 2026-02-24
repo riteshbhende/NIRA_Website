@@ -1,56 +1,31 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { supabase } from '../supabaseClient';
+import PageHero from '../components/PageHero';
 
 const Products = () => {
     const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        fetchProducts();
+        // Migration to Firebase pending for Products module
+        // Only Clients module is migrated in this step
+        setProducts([
+            { id: 1, name: 'CNC Wire Bending Assembly', description: 'Precision 3D wire formed assembly for automotive seating systems.', image_url: '/images/Products/CNC_road_assembly.jpg.jpeg', category: 'Automotive' },
+            { id: 2, name: 'Industrial Wire Form A', description: 'High-durability metal wires for industrial applications.', image_url: '/images/Products/CNC_wires.png', category: 'Industrial' },
+            { id: 3, name: 'Custom Bent Components', description: 'Specialized bent metal parts tailored for unique engineering requirements.', image_url: '/images/Products/Custom_bent.jpg.jpeg', category: 'Manufacturing' },
+            { id: 4, name: 'Foam Wire Inserts', description: 'High-quality wire inserts designed for automotive foam seating components.', image_url: '/images/Products/foam_wire_final.jpg.jpeg', category: 'Automotive' },
+            { id: 5, name: 'Zigzag Springs', description: 'Durable zigzag springs used in heavy-duty automotive and furniture seating.', image_url: '/images/Products/product-zigzag.jpg.jpeg', category: 'Seating Systems' },
+            { id: 6, name: 'Precision Stamping Parts', description: 'High-precision sheet metal stamping components for various industrial sectors.', image_url: '/images/Products/stamping.png', category: 'Sheet Metal' },
+        ]);
     }, []);
-
-    async function fetchProducts() {
-        setLoading(true);
-
-        const { data, error } = await supabase
-            .from('products')
-            .select('*')
-            .eq('is_active', true)
-            .order('created_at', { ascending: false });
-
-        if (error) {
-            console.error('Error fetching products:', error);
-        } else {
-            setProducts(data);
-        }
-
-        setLoading(false);
-    }
 
     return (
         <div className="page-wrapper">
-            {/* Page Header */}
-            <section style={{
-                background: `linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&q=80') center/cover fixed no-repeat`,
-                color: 'white',
-                padding: '8rem 0 4rem',
-                textAlign: 'center'
-            }}>
-                <div className="container">
-                    <motion.h1
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        style={{ fontFamily: 'var(--font-heading)', fontSize: '3.5rem', marginBottom: '1rem' }}
-                    >
-                        Our <span style={{ color: 'var(--primary-color)' }}>Products</span>
-                    </motion.h1>
-                    <p style={{ color: 'white', fontSize: '1.2rem', opacity: 0.9, maxWidth: '600px', margin: '0 auto' }}>
-                        Precision-engineered components for automotive, industrial, and consumer applications.
-                    </p>
-                </div>
-            </section>
+            <PageHero
+                path={['Home', 'Products']}
+                backgroundImage="/images/hero/Products.jpg"
+            />
 
             {/* Products Grid */}
             <section className="section" style={{ background: 'white' }}>

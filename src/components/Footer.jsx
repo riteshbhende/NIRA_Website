@@ -1,105 +1,99 @@
-
 import { Mail, Phone, MapPin } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import logo from '../assets/logo.svg';
 import SocialLinks from './SocialLinks';
 
 const Footer = () => {
     return (
-        <footer style={{ backgroundColor: 'var(--text-heading)', color: 'white', paddingTop: '4rem', paddingBottom: '2rem' }}>
-            <div className="container">
-                <div className="grid grid-4" style={{ marginBottom: '3rem' }}>
+        <footer style={{ backgroundColor: '#000', color: 'white', padding: '4rem 0 2rem', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+            <div className="container" style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 2rem' }}>
 
-                    {/* Brand */}
-                    <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-                            <div style={{
-                                width: '32px',
-                                height: '32px',
-                                background: 'white',
-                                borderRadius: '4px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                color: 'var(--primary-color)',
-                                fontWeight: 'bold'
-                            }}>N</div>
-                            <span style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>NIRA IND.</span>
-                        </div>
-                        <p style={{ color: 'white', fontSize: '0.9rem', opacity: 0.9 }}>
-                            Delivering excellence in CNC wire bending, rod formation, and precision manufacturing since 2017.
-                        </p>
-                        <div style={{ marginTop: '1.5rem', marginLeft: '-10px' }}>
-                            <SocialLinks />
+                {/* Main Row with dividers */}
+                <div style={{ display: 'flex', alignItems: 'stretch', justifyContent: 'center' }} className="footer-main-row">
+
+                    {/* 1. Logo & Brand */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', padding: '0 3rem 0 0', flex: 1.2, minWidth: '350px' }} className="footer-col section-brand">
+                        <Link to="/" style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+                            <img src={logo} alt="NIRA Industries" style={{ height: '50px', width: 'auto' }} />
+                        </Link>
+                        <div style={{ textAlign: 'left' }}>
+                            <h4 style={{ fontSize: '1.2rem', fontWeight: '900', marginBottom: '0.3rem', color: '#fff', letterSpacing: '1px', textTransform: 'uppercase' }}>NIRA INDUSTRIES</h4>
+                            <p style={{ fontSize: '0.85rem', color: '#888', lineHeight: '1.5', margin: 0 }}>
+                                Nashik, Chakan & Moi Facilities,<br />
+                                Maharashtra, India.
+                            </p>
                         </div>
                     </div>
 
+                    {/* Divider */}
+                    <div className="footer-v-divider" />
 
-                    <div>
-                        <h3 style={{ color: 'white' }}>Quick Links</h3>
-                        <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                            {[
-                                { name: 'Home', path: '/' },
-                                { name: 'About Us', path: '/about' },
-                                { name: 'Products', path: '/products' },
-                                { name: 'Clients', path: '/clients' },
-                                { name: 'Career', path: '/career' }
-                            ].map((item) => (
-                                <li key={item.name}>
-                                    <Link to={item.path} className="footer-link">{item.name}</Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    {/* Contact Info */}
-                    <div>
-                        <h3 style={{ color: 'white' }}>Contact Us</h3>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', color: 'white' }}>
-                            <div style={{ display: 'flex', gap: '0.5rem' }}>
-                                <Phone size={18} color="var(--primary-color)" />
-                                <span>+91-9850466661</span>
-                            </div>
-                            <div style={{ display: 'flex', gap: '0.5rem' }}>
-                                <Mail size={18} color="var(--primary-color)" />
-                                <span>info@niraind.com</span>
+                    {/* 2. Contact Info */}
+                    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 3rem', flex: 1, minWidth: '250px', textAlign: 'center' }} className="footer-col section-contact">
+                        <div style={{ fontSize: '0.9rem', color: '#bbb', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                            <div>Tel: +91-9850466661</div>
+                            <div>Email: info@niraind.com</div>
+                            <div style={{ marginTop: '0.5rem' }}>
+                                <span style={{ color: '#666', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '0.2rem' }}>Office Hours:</span>
+                                8:30 AM to 6:00 PM IST
                             </div>
                         </div>
                     </div>
 
-                    {/* Locations */}
-                    <div>
-                        <h3 style={{ color: 'white' }}>Locations</h3>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', color: 'white', fontSize: '0.9rem' }}>
-                            <div>
-                                <strong style={{ color: 'var(--primary-color)' }}>Plant 1 (Pune):</strong><br />
-                                Plot no-3, GAT no- 1434, Sonwane Wasti, Chikhali, Pune, MH 411062
-                            </div>
-                            <div>
-                                <strong style={{ color: 'var(--primary-color)' }}>Plant 2 (Nashik):</strong><br />
-                                Mahiravani-Gangapur Road, Nashik, MH 422213
-                            </div>
+                    {/* Divider */}
+                    <div className="footer-v-divider" />
+
+                    {/* 3. Copyright & Info */}
+                    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 3rem', flex: 1, minWidth: '250px', textAlign: 'center' }} className="footer-col section-copyright">
+                        <div style={{ fontSize: '0.85rem', color: '#888', lineHeight: '1.6' }}>
+                            © {new Date().getFullYear()} by NIRA Industries<br />
+                            Management. All Rights Reserved.<br />
+                            <span style={{ fontSize: '0.8rem', color: '#555', marginTop: '0.5rem', display: 'block', fontStyle: 'italic' }}>Excellence through Precision</span>
                         </div>
                     </div>
-                </div>
 
-                {/* Bottom Bar */}
-                <div style={{
-                    borderTop: '1px solid rgba(255,255,255,0.2)',
-                    paddingTop: '2rem',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '1rem'
-                }}>
-                    <span style={{ color: 'white', opacity: 0.8 }}>© {new Date().getFullYear()} Nira Industries. All rights reserved.</span>
-                    {/* Socials moved to top left column as per common premium designs, or keep here? 
-                        The SocialLinks component is quite large/tall with its tooltip behavior. 
-                        It might fit better in the Brand column (left) than the thin bottom bar.
-                        I placed it in the Brand column above. I will remove this bottom right div content.
-                    */}
+                    {/* Divider */}
+                    <div className="footer-v-divider" />
+
+                    {/* 4. Social Links */}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0 0 0 3rem', flex: 0.8, minWidth: '200px' }} className="footer-col section-social">
+                        <SocialLinks />
+                    </div>
                 </div>
             </div>
+
+            <style>{`
+                .footer-v-divider {
+                    width: 1px;
+                    background-color: rgba(255,255,255,0.1);
+                    flex-shrink: 0;
+                }
+
+                @media (max-width: 1200px) {
+                    .footer-main-row {
+                        flex-direction: column;
+                        align-items: center;
+                        gap: 3rem;
+                    }
+                    .footer-v-divider {
+                        display: none;
+                    }
+                    .footer-col {
+                        padding: 0 !important;
+                        text-align: center !important;
+                        justify-content: center !important;
+                        min-width: unset !important;
+                    }
+                    .section-brand {
+                        flex-direction: column !important;
+                        gap: 1rem !important;
+                    }
+                    .section-brand div {
+                        text-align: center !important;
+                    }
+                }
+            `}</style>
         </footer>
     );
 };

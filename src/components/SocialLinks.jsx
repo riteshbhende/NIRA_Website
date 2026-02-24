@@ -34,8 +34,14 @@ const StyledWrapper = styled.div`
     list-style: none;
     width: 100%;
     margin-bottom: 1rem;
-    font-family: "Poppins", sans-serif;
-    justify-content: flex-start;
+    font-family: "Montserrat", sans-serif;
+    font-weight: 200;
+    justify-content: center;
+    
+    @media (max-width: 1024px) {
+      justify-content: center;
+      padding-left: 0;
+    }
   }
 
   .wrapper .icon {

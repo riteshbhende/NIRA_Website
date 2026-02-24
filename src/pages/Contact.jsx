@@ -2,30 +2,15 @@ import { motion } from 'framer-motion';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import SendButton from '../components/SendButton';
 import FAQ from '../components/FAQ';
+import PageHero from '../components/PageHero';
 
 const Contact = () => {
     return (
         <div className="page-wrapper">
-            {/* Page Header */}
-            <section style={{
-                background: `linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&q=80') center/cover fixed no-repeat`,
-                color: 'white',
-                padding: '8rem 0 4rem',
-                textAlign: 'center'
-            }}>
-                <div className="container">
-                    <motion.h1
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        style={{ fontFamily: 'var(--font-heading)', fontSize: '3.5rem', marginBottom: '1rem' }}
-                    >
-                        Contact <span style={{ color: 'var(--primary-color)' }}>Us</span>
-                    </motion.h1>
-                    <p style={{ color: 'white', fontSize: '1.2rem', opacity: 0.9, maxWidth: '600px', margin: '0 auto' }}>
-                        Get in touch with us for quotes, inquiries, or just to say hello.
-                    </p>
-                </div>
-            </section>
+            <PageHero
+                path={['Home', 'Contact Us']}
+                backgroundImage="images/hero/contact.jpeg"
+            />
 
             <section className="section" style={{ background: 'white' }}>
                 <div className="container">
@@ -70,8 +55,12 @@ const Contact = () => {
                                             Plot no-3, GAT no- 1434, Sonwane Wasti, Chikhali, Pune, MH 411062
                                         </p>
                                         <h4 style={{ marginBottom: '0.5rem', marginTop: '1rem', color: 'black' }}>Plant 2</h4>
-                                        <p style={{ color: 'var(--text-dark)' }}>
+                                        <p style={{ color: 'var(--text-dark)', marginBottom: '0.5rem' }}>
                                             Mahiravani-Gangapur Road, Nashik, MH 422213
+                                        </p>
+                                        <h4 style={{ marginBottom: '0.5rem', marginTop: '1rem', color: 'black' }}>Plant 3</h4>
+                                        <p style={{ color: 'var(--text-dark)' }}>
+                                            Gat No. 616, Moi, Tal – Khed, Dist – Pune – 410501
                                         </p>
                                     </div>
                                 </div>
@@ -121,8 +110,7 @@ const Contact = () => {
             {/* Plant Locations Maps */}
             <section className="section" style={{ background: 'var(--light-bg)', paddingBottom: '5rem' }}>
                 <div className="container">
-                    <div className="grid grid-2" style={{ gap: '2rem' }}>
-                        {/* Pune Plant Map */}
+                    <div className="grid grid-3" style={{ gap: '2rem' }}>
                         {/* Pune Plant Map */}
                         <motion.div
                             whileHover={{ y: -5, borderColor: 'var(--primary-color)', boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}
@@ -138,7 +126,7 @@ const Contact = () => {
                             <div style={{ background: 'var(--primary-color)', padding: '1rem', borderRadius: '12px 12px 0 0', textAlign: 'center', marginBottom: '1.5rem' }}>
                                 <h3 style={{ margin: 0, color: 'black' }}>Plant 1 Pune</h3>
                             </div>
-                            <div style={{ width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden' }}>
+                            <div style={{ width: '100%', height: '300px', borderRadius: '12px', overflow: 'hidden' }}>
                                 <iframe
                                     width="100%"
                                     height="100%"
@@ -154,7 +142,6 @@ const Contact = () => {
                         </motion.div>
 
                         {/* Nashik Plant Map */}
-                        {/* Nashik Plant Map */}
                         <motion.div
                             whileHover={{ y: -5, borderColor: 'var(--primary-color)', boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}
                             transition={{ duration: 0.3 }}
@@ -169,7 +156,7 @@ const Contact = () => {
                             <div style={{ background: 'var(--primary-color)', padding: '1rem', borderRadius: '12px 12px 0 0', textAlign: 'center', marginBottom: '1.5rem' }}>
                                 <h3 style={{ margin: 0, color: 'black' }}>Plant 2 Nashik</h3>
                             </div>
-                            <div style={{ width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden' }}>
+                            <div style={{ width: '100%', height: '300px', borderRadius: '12px', overflow: 'hidden' }}>
                                 <iframe
                                     width="100%"
                                     height="100%"
@@ -180,6 +167,36 @@ const Contact = () => {
                                     marginHeight="0"
                                     marginWidth="0"
                                     title="Nashik Plant Map"
+                                ></iframe>
+                            </div>
+                        </motion.div>
+
+                        {/* Plant 3 Moi Map */}
+                        <motion.div
+                            whileHover={{ y: -5, borderColor: 'var(--primary-color)', boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}
+                            transition={{ duration: 0.3 }}
+                            style={{
+                                background: 'white',
+                                padding: '1.5rem',
+                                borderRadius: '16px',
+                                boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
+                                border: '2px solid transparent'
+                            }}
+                        >
+                            <div style={{ background: 'var(--primary-color)', padding: '1rem', borderRadius: '12px 12px 0 0', textAlign: 'center', marginBottom: '1.5rem' }}>
+                                <h3 style={{ margin: 0, color: 'black' }}>Plant 3 Moi</h3>
+                            </div>
+                            <div style={{ width: '100%', height: '300px', borderRadius: '12px', overflow: 'hidden' }}>
+                                <iframe
+                                    width="100%"
+                                    height="300px"
+                                    id="gmap_canvas_moi"
+                                    src="https://maps.google.com/maps?q=18.712582,73.819694&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                                    frameBorder="0"
+                                    scrolling="no"
+                                    marginHeight="0"
+                                    marginWidth="0"
+                                    title="Moi Plant Map"
                                 ></iframe>
                             </div>
                         </motion.div>

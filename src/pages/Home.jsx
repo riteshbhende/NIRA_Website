@@ -1,20 +1,23 @@
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useMotionValue, useTransform, animate } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle, ShieldCheck, Settings, Factory, Calendar, Users, Truck } from 'lucide-react';
+import { ArrowRight, CheckCircle, ShieldCheck, Settings, Factory, Calendar, Users, Truck, Eye, Target, Play, Loader2 } from 'lucide-react';
+import { db } from '../config/firebase';
+import { collection, getDocs, query, orderBy, limit } from 'firebase/firestore';
 
 
 import LogoLoop from '../components/LogoLoop';
+import ThreeDImageCarousel from '../components/ThreeDImageCarousel';
 import { SiHonda, SiTesla, SiFord, SiBmw, SiToyota, SiVolkswagen } from 'react-icons/si';
 
 const clientLogos = [
-    { node: <SiTesla size={40} color="#E82127" />, title: "Tesla", href: "#" },
-    { node: <SiFord size={40} color="#003478" />, title: "Ford", href: "#" },
-    { node: <SiBmw size={40} color="#0066B1" />, title: "BMW", href: "#" },
-    { node: <SiHonda size={40} color="#000000" />, title: "Honda", href: "#" },
-    { node: <SiToyota size={40} color="#EB0A1E" />, title: "Toyota", href: "#" },
-    { node: <SiVolkswagen size={40} color="#001E50" />, title: "Volkswagen", href: "#" },
+    { node: <SiTesla size={60} color="#E82127" />, title: "Tesla", href: "#" },
+    { node: <SiFord size={60} color="#003478" />, title: "Ford", href: "#" },
+    { node: <SiBmw size={60} color="#0066B1" />, title: "BMW", href: "#" },
+    { node: <SiHonda size={60} color="#000000" />, title: "Honda", href: "#" },
+    { node: <SiToyota size={60} color="#EB0A1E" />, title: "Toyota", href: "#" },
+    { node: <SiVolkswagen size={60} color="#001E50" />, title: "Volkswagen", href: "#" },
 ];
 
 const Counter = ({ from, to }) => {
@@ -35,7 +38,7 @@ const Counter = ({ from, to }) => {
 const SectionWithVideoBackground = () => {
     const videoRef = useRef(null);
     const containerRef = useRef(null);
-    const isInView = useInView(containerRef, { amount: 0.3 }); // Trigger when 30% visible
+    const isInView = useInView(containerRef, { amount: 0.3 });
 
     useEffect(() => {
         if (videoRef.current) {
@@ -92,7 +95,7 @@ const SectionWithVideoBackground = () => {
 
             <div className="container" style={{ position: 'relative', zIndex: 1 }}>
                 <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-                    <h2 style={{ color: 'white', fontWeight: 'bold', textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>Our Key Facts</h2>
+                    <h2 style={{ color: 'white', fontWeight: '700', textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>Our Key Facts</h2>
                 </div>
                 <div className="grid grid-4" style={{ textAlign: 'center' }}>
                     {[
@@ -130,7 +133,7 @@ const SectionWithVideoBackground = () => {
                                 <stat.icon size={32} />
                             </div>
                             <div style={{ marginBottom: '0.5rem', color: 'white' }}>
-                                <span style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>
+                                <span style={{ fontSize: '2.5rem', fontWeight: '700' }}>
                                     <Counter from={0} to={stat.value} />{stat.suffix}
                                 </span>
                             </div>
@@ -144,7 +147,56 @@ const SectionWithVideoBackground = () => {
     );
 };
 
+
 const Home = () => {
+    const [clients, setClients] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchClients = async () => {
+            const CACHE_KEY = 'nira_clients_data';
+            const CACHE_TIME_KEY = 'nira_clients_timestamp';
+            const EXPIRATION_MS = 10 * 60 * 1000; // 10 minutes
+
+            try {
+                // 1. Check Local Storage Cache
+                const cachedData = localStorage.getItem(CACHE_KEY);
+                const cachedTime = localStorage.getItem(CACHE_TIME_KEY);
+                const now = Date.now();
+
+                if (cachedData && cachedTime && (now - parseInt(cachedTime) < EXPIRATION_MS)) {
+                    console.log("Using cached clients data");
+                    setClients(JSON.parse(cachedData));
+                    setLoading(false);
+                    return;
+                }
+
+                // 2. Fetch from Firebase if cache is empty or expired
+                console.log("Fetching clients from Firebase...");
+                const clientsRef = collection(db, 'clients');
+                const q = query(clientsRef, orderBy('createdAt', 'desc'), limit(6));
+                const querySnapshot = await getDocs(q);
+
+                const fetchedClients = querySnapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+
+                setClients(fetchedClients);
+
+                // 3. Update Cache
+                localStorage.setItem(CACHE_KEY, JSON.stringify(fetchedClients));
+                localStorage.setItem(CACHE_TIME_KEY, now.toString());
+
+            } catch (err) {
+                console.error("Error fetching clients:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchClients();
+    }, []);
+
     return (
         <>
             {/* Hero Section */}
@@ -206,19 +258,13 @@ const Home = () => {
                         transition={{ duration: 0.8 }}
                         style={{ maxWidth: '900px', margin: '0 auto', textAlign: 'center' }}
                     >
-                        <h5 style={{ color: 'var(--accent-color)', letterSpacing: '6px', textTransform: 'uppercase', marginBottom: '1.5rem', fontWeight: 'bold' }}>
-                            Welcome to Nira Industries
-                        </h5>
-                        <h1 style={{ fontSize: 'clamp(3.5rem, 6vw, 6rem)', marginBottom: '1.5rem', lineHeight: '1.1', fontWeight: '800' }}>
-                            Delivering <span style={{ color: 'var(--accent-color)' }}>Excellence</span> in Manufacturing
+                        <h1 style={{ fontSize: 'clamp(2rem, 10vw, 5.5rem)', marginBottom: '2rem', lineHeight: '1.2', fontWeight: '300' }}>
+                            Delivering <span style={{ color: 'var(--accent-color)', fontWeight: '700' }}>Excellence</span> in Manufacturing
                         </h1>
-                        <p style={{ fontSize: '1.35rem', color: 'rgba(255, 255, 255, 0.9)', marginBottom: '3rem', maxWidth: '700px', margin: '0 auto 3rem auto', fontWeight: '500', lineHeight: '1.6' }}>
-                            World-class CNC wire bending, rod formation, and stamping solutions. Precision engineering for a rapidly evolving world.
-                        </p>
-                        <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }} className="hero-btns">
                             <Link to="/products">
                                 <motion.button
-                                    className="btn"
+                                    className="btn hero-btn-primary"
                                     initial="initial"
                                     whileHover="hover"
                                     variants={{
@@ -249,319 +295,643 @@ const Home = () => {
                                     </motion.span>
                                 </motion.button>
                             </Link>
-                            <button className="btn btn-outline" style={{ borderColor: 'white', color: 'white', padding: '1.2rem 2.5rem', fontSize: '1.1rem' }}>
-                                Contact Us
-                            </button>
+                            <Link to="/contact">
+                                <button className="btn btn-outline hero-btn-outline" style={{
+                                    borderColor: 'white',
+                                    color: 'white',
+                                    padding: '1.2rem 2.5rem',
+                                    fontSize: '1.1rem',
+                                    cursor: 'pointer'
+                                }}>
+                                    Contact Us
+                                </button>
+                            </Link>
                         </div>
                     </motion.div>
                 </div>
             </section>
 
-            {/* About / Stats Section */}
-            <section className="section section-light" style={{ background: 'var(--light-bg)' }}>
+            {/* About Teaser Section */}
+            <section className="section section-light" style={{ background: '#ffffff' }}>
                 <div className="container">
-                    <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-                        <h2 style={{ color: 'var(--primary-color)', fontWeight: 'bold', textTransform: 'uppercase', marginBottom: '0.5rem', fontSize: '2.5rem' }}>About NIRA Industries</h2>
-                    </div>
                     <div className="grid grid-2" style={{ alignItems: 'center' }}>
                         <div>
-                            <h2 style={{ color: 'var(--primary-dark)', fontWeight: '800' }}>Leading Manufacturer In The World</h2>
-                            <p style={{ fontSize: '1.1rem', marginBottom: '1.5rem', color: 'var(--text-dark)' }}>
-                                Nira Industries is a leading manufacturer of precision CNC wire, rod, and tube components. Our capabilities include CNC wire and rod bending, straightening and cutting, stamping and pressing, tube and pipe bending, zig-zag spring manufacturing, end forming, and assembly welding.
+                            <h5 style={{ color: 'var(--primary-color)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '4px', marginBottom: '1.2rem', fontSize: '0.8rem' }}>SINCE 2017</h5>
+                            <h2 style={{ fontSize: 'clamp(1.8rem, 5vw, 2.5rem)', fontWeight: '300', letterSpacing: '0.15em', marginBottom: '2rem', textTransform: 'uppercase', color: '#111' }}>
+                                WE ARE <span style={{ color: 'var(--primary-color)', fontWeight: '800' }}>NIRA INDUSTRIES</span>
+                            </h2>
+                            <p style={{ fontSize: '1.1rem', color: '#555', lineHeight: '1.8', marginBottom: '1.5rem' }}>
+                                NIRA Industries is a progressive, technology-driven engineering and manufacturing company specializing in precision sheet metal and wire-formed components, serving automotive and non-automotive industries since 2017.
                             </p>
-                            <ul style={{ display: 'grid', gap: '1rem' }}>
-                                {[
-                                    'State-of-the-art CNC Technology',
-                                    'ISO 9001:2015 Certified Processes',
-                                    'Dual Plant Capacity (Pune & Nashik)',
-                                    'Custom Prototyping & Design'
-                                ].map(item => (
-                                    <li key={item} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontWeight: '600', color: 'var(--text-heading)' }}>
-                                        <CheckCircle size={20} color="var(--primary-color)" /> {item}
-                                    </li>
-                                ))}
-                            </ul>
-                            <button className="btn btn-outline" style={{ marginTop: '2rem', color: 'black', borderColor: 'var(--primary-color)', padding: '1rem 2.5rem', fontSize: '1.1rem' }}>Know More About Us</button>
+                            <p style={{ fontSize: '1.1rem', color: '#555', lineHeight: '1.8', marginBottom: '3rem' }}>
+                                At NIRA Industries, we are committed to delivering reliable, high-quality engineering solutions designed to meet the evolving demands of modern industries.
+                            </p>
+                            <Link to="/about">
+                                <motion.button
+                                    whileHover={{ scale: 1.05 }}
+                                    className="btn btn-outline"
+                                    style={{
+                                        borderColor: 'var(--primary-color)',
+                                        color: 'black',
+                                        padding: 'clamp(0.7rem, 2vw, 1rem) clamp(1.5rem, 4vw, 2.5rem)',
+                                        fontWeight: '700',
+                                        borderRadius: '50px',
+                                        fontSize: '0.9rem'
+                                    }}
+                                >
+                                    KNOW MORE ABOUT US
+                                </motion.button>
+                            </Link>
                         </div>
-                        <div style={{ position: 'relative' }}>
+                        <div style={{ position: 'relative', borderRadius: '12px', overflow: 'hidden' }}>
                             <img
-                                src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80"
-                                alt="Factory Floor"
-                                style={{ borderRadius: '8px', width: '100%', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)' }}
+                                src="/images/hero/Home_About.jpg"
+                                alt="NIRA Manufacturing Facility"
+                                style={{ width: '100%', display: 'block' }}
                             />
+                            {/* Inner Shadow / Vignette Effect on the image */}
                             <div style={{
                                 position: 'absolute',
-                                bottom: '-20px',
-                                left: '-20px',
-                                background: 'var(--primary-color)',
-                                color: 'white',
-                                padding: '2rem',
-                                borderRadius: '8px'
-                            }}>
-                                <div style={{ fontSize: '3rem', fontWeight: 'bold', lineHeight: '1' }}>7+</div>
-                                <div style={{ fontSize: '0.9rem', opacity: '0.8' }}>Years of Excellence</div>
-                            </div>
+                                inset: 0,
+                                boxShadow: 'inset 0 0 200px rgba(0,0,0,0.8)',
+                                pointerEvents: 'none'
+                            }} />
                         </div>
                     </div>
                 </div>
             </section>
-
-            {/* Our Key Facts */}
             <SectionWithVideoBackground />
+
+            {/* Diverse Sectors Section */}
+            <section className="section" style={{ background: '#f8f8f8', padding: '8rem 0' }}>
+                <div className="container">
+                    <div style={{ textAlign: 'center', marginBottom: '5rem' }}>
+                        <h2 style={{ fontSize: '3rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '4px', color: '#666' }}>
+                            WE ARE <span style={{ color: 'var(--primary-color)' }}>DIVERSE</span>
+                        </h2>
+                    </div>
+
+                    <div className="grid grid-3" style={{ gap: '4rem 2.5rem' }}>
+                        {[
+                            { title: 'AUTOMOTIVE SECTOR', src: '/images/segments/AUTOMATIVE.avif' },
+                            { title: 'AGRICULTURE & TURF CARE', src: '/images/segments/AGRICULTURE & TURF CARE.jpg.jpeg' },
+                            { title: 'COMMERCIAL VEHICLES', src: '/images/segments/commercial vehical.png' },
+                            { title: 'CONSTRUCTION EQUIPMENT', src: '/images/segments/CONSTRUCTION EQUIPMENT.jpeg' },
+                            { title: 'MATERIAL HANDLING', src: '/images/segments/Material_handling.jpeg' },
+                            { title: 'DEFENCE SECTOR', src: '/images/segments/Defence sector.jpeg' }
+                        ].map((sector, idx) => (
+                            <motion.div
+                                key={idx}
+                                initial={{ opacity: 0, y: 30 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.6, delay: idx * 0.1 }}
+                                style={{ textAlign: 'center' }}
+                            >
+                                <div style={{
+                                    overflow: 'hidden',
+                                    borderRadius: '4px',
+                                    marginBottom: '1.5rem',
+                                    boxShadow: '0 15px 35px rgba(0,0,0,0.1)',
+                                    aspectRatio: '4/3'
+                                }}>
+                                    <motion.img
+                                        whileHover={{ scale: 1.15 }}
+                                        transition={{ duration: 0.8, ease: "easeOut" }}
+                                        src={sector.src}
+                                        alt={sector.title}
+                                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                    />
+                                </div>
+                                <h4 style={{
+                                    fontSize: '0.85rem',
+                                    fontWeight: '700',
+                                    color: '#444',
+                                    letterSpacing: '1px',
+                                    textTransform: 'uppercase'
+                                }}>
+                                    {sector.title}
+                                </h4>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* We Are Green Section */}
+            <section style={{
+                position: 'relative',
+                height: '75vh',
+                maxHeight: '700px',
+                minHeight: '500px',
+                overflow: 'hidden',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'white',
+                textAlign: 'center'
+            }}>
+                {/* Background Video */}
+                <video
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        zIndex: 0
+                    }}
+                >
+                    <source src="/videos/Green Energy .mp4" type="video/mp4" />
+                </video>
+
+                {/* Overlay with Pattern */}
+                <div style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100%',
+                    background: 'rgba(0, 0, 0, 0.65)',
+                    backgroundImage: 'radial-gradient(rgba(255,255,255,0.1) 1px, transparent 1px)',
+                    backgroundSize: '20px 20px', // Grid/dotted pattern
+                    zIndex: 1
+                }}></div>
+
+                {/* Content */}
+                <div className="container" style={{ position: 'relative', zIndex: 2 }}>
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.8 }}
+                        className="mobile-text-center"
+                        style={{ padding: '2rem 0' }}
+                    >
+                        <h2 style={{
+                            fontSize: 'clamp(2.2rem, 8vw, 3.5rem)',
+                            fontWeight: '800',
+                            letterSpacing: '5px',
+                            marginBottom: '2rem',
+                            textTransform: 'uppercase',
+                            color: '#fff',
+                            display: 'block',
+                            width: '100%'
+                        }}>
+                            WE ARE <span style={{ color: 'var(--primary-color)' }}>GREEN</span>
+                        </h2>
+
+                        <p className="green-para" style={{
+                            fontSize: '1.2rem',
+                            lineHeight: '1.8',
+                            marginBottom: '3rem',
+                            fontWeight: '400',
+                            color: '#fff',
+                            textAlign: 'justify'
+                        }}>
+                            At NIRA Industries, sustainability is integral to our manufacturing operations as we integrate cleaner and diversified energy sources to support responsible industrial growth. We actively adopt renewable energy and sustainable practices to reduce our carbon footprint and environmental impact. Through continuous improvement and efficient resource utilization, we remain committed to creating long-term value for our customers, communities, and future generations.
+                        </p>
+
+                        <Link to="/about/excellence">
+                            <motion.button
+                                whileHover={{
+                                    scale: 1.05,
+                                    backgroundColor: 'var(--primary-color)',
+                                    color: '#000'
+                                }}
+                                whileTap={{ scale: 0.95 }}
+                                transition={{ duration: 0.2 }}
+                                style={{
+                                    padding: '1rem 2.5rem',
+                                    fontSize: '1rem',
+                                    fontWeight: '700',
+                                    color: '#333',
+                                    background: '#e5e7eb',
+                                    border: 'none',
+                                    borderRadius: '4px',
+                                    cursor: 'pointer',
+                                    textTransform: 'uppercase',
+                                    letterSpacing: '1px',
+                                    boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
+                                }}
+                            >
+                                Learn More
+                            </motion.button>
+                        </Link>
+                    </motion.div>
+                </div>
+            </section>
+
 
             {/* Products Preview */}
             <section className="section section-light" style={{
+                position: 'relative',
                 background: 'white',
                 color: 'var(--text-dark)'
             }}>
                 <div className="container">
                     <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
-                        <h5 style={{ color: 'var(--primary-color)', fontWeight: 'bold' }}>WHAT WE DO</h5>
+                        <h5 style={{ color: 'var(--primary-color)', fontWeight: '700' }}>WHAT WE DO</h5>
                         <h2 style={{ color: 'black' }}>Our Products</h2>
                         <p style={{ color: 'var(--text-dark)' }}>Precision-engineered components for automotive, industrial, and consumer applications.</p>
                     </div>
 
-                    <div className="grid grid-3">
-                        {[
-                            {
-                                title: 'CNC Wire Bending',
-                                image: '/images/CNC_wires.png',
-                                desc: 'Complex 2D & 3D wire forms with high precision.'
-                            },
-                            {
-                                title: 'Rod Bending',
-                                image: '/images/CNC_road_assembly.jpg.jpeg',
-                                desc: 'Heavy-duty rod bending and end forming capabilities.'
-                            },
-                            {
-                                title: 'Stamping & Pressing',
-                                image: '/images/stamping.png',
-                                desc: 'High-volume metal stamping and pressing components.'
-                            },
-                            {
-                                title: 'Tube Bending',
-                                image: '/images/foam_wire_final.jpg.jpeg',
-                                desc: 'CNC Tube and Pipe bending for structural applications.'
-                            },
-                            {
-                                title: 'Spring Assembly',
-                                image: '/images/product-zigzag.jpg.jpeg',
-                                desc: 'Zig-zag springs and seat assembly welding.'
-                            },
-                            {
-                                title: 'Custom Fabrication',
-                                image: '/images/Custom_bent.jpg.jpeg',
-                                desc: 'Tailored solutions for specific client requirements.'
-                            },
-                        ].map((product, idx) => (
-                            <motion.div
-                                key={idx}
-                                className="product-card"
-                                initial="rest"
-                                whileHover="hover"
-                                animate="rest"
-                                style={{
-                                    position: 'relative',
-                                    height: '350px',
-                                    borderRadius: '12px',
-                                    overflow: 'hidden',
-                                    boxShadow: '0 10px 30px -10px rgba(0,0,0,0.3)',
-                                    cursor: 'pointer'
-                                }}
-                            >
-                                {/* Background Image with Zoom Effect */}
-                                <motion.div
-                                    style={{
-                                        width: '100%',
-                                        height: '100%'
-                                    }}
-                                    variants={{
-                                        rest: { scale: 1 },
-                                        hover: { scale: 1.1 }
-                                    }}
-                                    transition={{ duration: 0.5 }}
-                                >
-                                    <img
-                                        src={product.image}
-                                        alt={product.title}
-                                        loading="lazy"
-                                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                                    />
-                                </motion.div>
-
-                                {/* Default Title Overlay (Visible initially) */}
-                                <motion.div
-                                    variants={{
-                                        rest: { opacity: 1, y: 0 },
-                                        hover: { opacity: 0, y: 20 }
-                                    }}
-                                    transition={{ duration: 0.3 }}
-                                    style={{
-                                        position: 'absolute',
-                                        bottom: 0,
-                                        left: 0,
-                                        right: 0,
-                                        padding: '1.5rem',
-                                        background: 'linear-gradient(to top, rgba(0,0,0,0.8), transparent)',
-                                        zIndex: 1
-                                    }}
-                                >
-                                    <h3 style={{ margin: 0, color: 'white', fontSize: '1.5rem', fontWeight: 'bold' }}>{product.title}</h3>
-                                </motion.div>
-
-                                {/* Hover Overlay with Details (The "Shadow Effect") */}
-                                <motion.div
-                                    variants={{
-                                        rest: { opacity: 0 },
-                                        hover: { opacity: 1 }
-                                    }}
-                                    transition={{ duration: 0.3 }}
-                                    style={{
-                                        position: 'absolute',
-                                        inset: 0,
-                                        background: 'rgba(0, 0, 0, 0.75)', // Strong shadow overlay
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        justifyContent: 'center', // Center content vertically
-                                        alignItems: 'center',
-                                        textAlign: 'center',
-                                        padding: '2rem',
-                                        zIndex: 2
-                                    }}
-                                >
-                                    <motion.h3
-                                        variants={{
-                                            rest: { y: 20, opacity: 0 },
-                                            hover: { y: 0, opacity: 1 }
-                                        }}
-                                        transition={{ duration: 0.4, delay: 0.1 }}
-                                        style={{ color: 'var(--primary-color)', marginBottom: '1rem', fontSize: '1.8rem', fontWeight: 'bold' }}
-                                    >
-                                        {product.title}
-                                    </motion.h3>
-                                    <motion.p
-                                        variants={{
-                                            rest: { y: 20, opacity: 0 },
-                                            hover: { y: 0, opacity: 1 }
-                                        }}
-                                        transition={{ duration: 0.4, delay: 0.2 }}
-                                        style={{ color: 'white', marginBottom: '2rem', fontSize: '1.1rem', lineHeight: '1.6' }}
-                                    >
-                                        {product.desc}
-                                    </motion.p>
-
-                                </motion.div>
-                            </motion.div>
-                        ))}
+                    <div style={{ padding: '2rem 0' }}>
+                        <ThreeDImageCarousel
+                            slides={[
+                                { id: 1, src: '/images/Products/CNC_wires.png', href: '/products', title: 'CNC Wire Bending' },
+                                { id: 2, src: '/images/Products/CNC_road_assembly.jpg.jpeg', href: '/products', title: 'Rod Bending' },
+                                { id: 3, src: '/images/Products/stamping.png', href: '/products', title: 'Stamping & Pressing' },
+                                { id: 4, src: '/images/Products/foam_wire_final.jpg.jpeg', href: '/products', title: 'Tube Bending' },
+                                { id: 5, src: '/images/Products/product-zigzag.jpg.jpeg', href: '/products', title: 'Spring Assembly' },
+                                { id: 6, src: '/images/Products/Custom_bent.jpg.jpeg', href: '/products', title: 'Custom Fabrication' },
+                            ]}
+                            autoplay={true}
+                            delay={3}
+                            itemCount={5}
+                        />
                     </div>
-                    <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-                        <Link to="/products" className="btn" style={{ background: 'var(--primary-color)', color: 'black', fontWeight: 'bold' }}>
-                            View All Products <ArrowRight size={20} />
+                    <div style={{ textAlign: 'center', marginTop: '4rem' }}>
+                        <Link to="/products" style={{ textDecoration: 'none' }}>
+                            <motion.button
+                                className="btn"
+                                whileHover={{ scale: 1.05 }}
+                                style={{ background: 'var(--primary-color)', color: 'black', fontWeight: '700', padding: '1rem 3rem', borderRadius: '50px', border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+                            >
+                                VIEW ALL PRODUCTS <ArrowRight size={20} />
+                            </motion.button>
                         </Link>
                     </div>
                 </div>
             </section>
 
-            {/* Testimonials */}
-            <section className="section" style={{
-                background: `linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80') center/cover fixed no-repeat`
-            }}>
-                <div className="container">
-                    <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-                        <h2 style={{ color: 'var(--primary-color)' }}>Client Testimonials</h2>
-                    </div>
-                    <div className="grid grid-2">
-                        <motion.div
-                            whileHover={{ y: -10, boxShadow: '0 20px 40px rgba(0,0,0,0.2)', scale: 1.02 }}
-                            transition={{ duration: 0.3 }}
-                            style={{ background: '#FFFBF0', padding: '2rem', borderRadius: '8px', border: '1px solid var(--primary-color)', cursor: 'pointer' }}
-                        >
-                            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', color: 'var(--primary-color)' }}>
-                                {[...Array(5)].map((_, i) => <span key={i}>★</span>)}
-                            </div>
-                            <p style={{ fontStyle: 'italic', fontSize: '1.1rem', marginBottom: '1.5rem', color: 'var(--text-dark)' }}>
-                                "What truly stands out is their ability to adapt and innovate. In the manufacturing world, things are constantly changing, and Nira Industries has always been at the forefront of innovation."
-                            </p>
-                            <h4 style={{ marginBottom: '0', color: 'black' }}>Satish Sen</h4>
-                            <span style={{ fontSize: '0.9rem', color: '#666', fontWeight: '600' }}>Plant Head, AutoCorp</span>
-                        </motion.div>
-                        <motion.div
-                            whileHover={{ y: -10, boxShadow: '0 20px 40px rgba(0,0,0,0.2)', scale: 1.02 }}
-                            transition={{ duration: 0.3 }}
-                            style={{ background: '#FFFBF0', padding: '2rem', borderRadius: '8px', border: '1px solid var(--primary-color)', cursor: 'pointer' }}
-                        >
-                            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', color: 'var(--primary-color)' }}>
-                                {[...Array(5)].map((_, i) => <span key={i}>★</span>)}
-                            </div>
-                            <p style={{ fontStyle: 'italic', fontSize: '1.1rem', marginBottom: '1.5rem', color: 'var(--text-dark)' }}>
-                                "Reliable delivery times and exceptional quality control. We rely on Nira for our critical safety components."
-                            </p>
-                            <h4 style={{ marginBottom: '0', color: 'black' }}>Ankita Shah</h4>
-                            <span style={{ fontSize: '0.9rem', color: '#666', fontWeight: '600' }}>Quality Assurance Manager</span>
-                        </motion.div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Our Clients (LogoLoop) */}
-            <section className="section section-light" style={{
-                background: 'var(--light-bg)',
+            {/* Know Our People Section */}
+            <section className="section section-dark" style={{
+                position: 'relative',
+                backgroundImage: 'url("/images/hero/team-bg.jpg")',
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                backgroundAttachment: 'fixed',
                 overflow: 'hidden'
             }}>
-                <div className="container">
-                    <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-                        <h2 style={{ color: 'var(--primary-dark)' }}>Our Clients</h2>
-                    </div>
-                    <div style={{ height: '100px', position: 'relative', overflow: 'hidden' }}>
-                        <LogoLoop
-                            logos={clientLogos}
-                            speed={50}
-                            direction="left"
-                            logoHeight={50}
-                            gap={60}
-                            hoverSpeed={0}
-                            scaleOnHover
-                            fadeOut
-                            fadeOutColor="#ffffff"
-                            ariaLabel="Our Clients"
-                        />
+                <div className="container" style={{ position: 'relative' }}>
+                    <div className="grid grid-2" style={{ alignItems: 'center', gap: '0' }}>
+                        {/* Image Side */}
+                        <div style={{
+                            borderRadius: '8px',
+                            overflow: 'hidden',
+                            boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
+                            zIndex: 1
+                        }} className="mobile-hide">
+                            <img
+                                src="/images/team/our_people.avif"
+                                alt="Our People"
+                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            />
+                        </div>
+
+                        {/* Content Side */}
+                        <motion.div
+                            initial={{ opacity: 0, x: 50 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true }}
+                            className="mobile-overlap-reset desktop-white-card"
+                            style={{
+                                padding: 'clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 5rem)',
+                                marginLeft: '-10%', // Overlap effect
+                                zIndex: 2,
+                                backdropFilter: 'blur(10px)',
+                                border: '1px solid rgba(255,255,255,0.1)',
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: '2.5rem'
+                            }}
+                        >
+                            {/* Theme Graphic */}
+                            <div style={{ flexShrink: 0, width: '60px', marginTop: '5px' }} className="mobile-hide">
+                                <svg width="60" height="80" viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M0 0 L20 0 L60 40 L60 60 L20 20 L0 20 Z" fill="var(--primary-color)" />
+                                    <path d="M0 30 L20 30 L60 70 L60 90 L20 50 L0 50 Z" fill="var(--primary-color)" />
+                                </svg>
+                            </div>
+
+
+                            <div>
+                                <h2 style={{ fontSize: 'clamp(1.6rem, 4vw, 2.5rem)', fontWeight: '200', color: '#333', marginBottom: '1.5rem', textTransform: 'uppercase' }}>
+                                    KNOW OUR <span style={{ color: 'var(--primary-color)', fontWeight: '700' }}>PEOPLE</span>
+                                </h2>
+                                <p style={{ fontSize: '0.9rem', color: '#666', lineHeight: '1.6', marginBottom: '2rem', maxWidth: '500px' }}>
+                                    Meet the dedicated professionals behind NIRA Industries, driven by engineering expertise, teamwork, and a commitment to continuous improvement. Their skills and passion power our innovation and deliver consistent value to our customers.
+                                </p>
+                                <Link to="/about/company" style={{ textDecoration: 'none' }}>
+                                    <motion.button
+                                        className="btn"
+                                        initial="initial"
+                                        whileHover="hover"
+                                        variants={{
+                                            initial: { backgroundColor: 'var(--primary-color)', color: 'black', border: '2px solid var(--primary-color)' },
+                                            hover: { backgroundColor: 'rgba(255, 192, 61, 0)', color: 'var(--primary-color)', border: '2px solid var(--primary-color)' }
+                                        }}
+                                        transition={{ duration: 0.1, ease: "easeInOut" }}
+                                        style={{
+                                            padding: '0.8rem 2rem',
+                                            fontSize: '0.9rem',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '0.5rem',
+                                            cursor: 'pointer',
+                                            borderRadius: '8px',
+                                            fontWeight: '700',
+                                            textTransform: 'uppercase'
+                                        }}
+                                    >
+                                        KNOW MORE
+                                        <motion.span
+                                            variants={{
+                                                initial: { x: 0 },
+                                                hover: { x: 5 }
+                                            }}
+                                            transition={{ type: "spring", stiffness: 300 }}
+                                            style={{ display: 'flex', alignItems: 'center' }}
+                                        >
+                                            <ArrowRight size={20} />
+                                        </motion.span>
+                                    </motion.button>
+                                </Link>
+                            </div>
+                        </motion.div>
                     </div>
                 </div>
             </section>
 
-            {/* CTA */}
-            <section className="section" style={{
-                textAlign: 'center',
-                background: `linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80') center/cover fixed no-repeat`,
-                color: 'white',
-                padding: '6rem 0'
+            {/* Market Segments Section - New Reversed Overlap Style */}
+            <section className="section desktop-white-section" style={{
+                overflow: 'hidden'
             }}>
-                <div className="container">
-                    <h2 style={{ color: 'var(--primary-color)', marginBottom: '1.5rem', fontSize: '2.5rem', fontWeight: 'bold' }}>Ready to partner with us?</h2>
-                    <p style={{ fontSize: '1.25rem', marginBottom: '2.5rem', color: 'rgba(255,255,255,0.9)', maxWidth: '600px', margin: '0 auto 2.5rem' }}>
-                        Contact us today for a quote or to discuss your specific manufacturing requirements.
-                    </p>
-                    <Link to="/contact" style={{ textDecoration: 'none' }}>
+                <div className="container" style={{ position: 'relative' }}>
+                    <div className="grid grid-2" style={{ alignItems: 'center', gap: '0' }}>
+                        {/* Content Side (Left) */}
                         <motion.div
-                            className="btn"
-                            whileHover={{ scale: 1.05, backgroundColor: 'var(--primary-color)', color: 'black' }}
-                            whileTap={{ scale: 0.95 }}
-                            initial={{ backgroundColor: 'transparent', color: 'var(--primary-color)', border: '2px solid var(--primary-color)' }}
-                            transition={{ duration: 0.2 }}
+                            initial={{ opacity: 0, x: -50 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true }}
+                            className="mobile-overlap-reset mobile-order-first desktop-white-card"
                             style={{
-                                padding: '1rem 3rem',
-                                fontSize: '1.2rem',
-                                fontWeight: 'bold',
-                                borderRadius: '50px',
-                                cursor: 'pointer',
-                                display: 'inline-block'
+                                padding: 'clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 5rem)',
+                                marginRight: '-10%',
+                                zIndex: 2,
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: '2.5rem'
                             }}
                         >
-                            Get in Touch
+                            {/* Theme Graphic */}
+                            <div style={{ flexShrink: 0, width: '60px', marginTop: '5px' }} className="mobile-hide">
+                                <svg width="60" height="80" viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M0 0 L20 0 L60 40 L60 60 L20 20 L0 20 Z" fill="var(--primary-color)" />
+                                    <path d="M0 30 L20 30 L60 70 L60 90 L20 50 L0 50 Z" fill="var(--primary-color)" />
+                                </svg>
+                            </div>
+
+
+                            <div>
+                                <h2 style={{ fontSize: 'clamp(1.6rem, 4vw, 2.5rem)', fontWeight: '200', color: '#333', marginBottom: '1.5rem', textTransform: 'uppercase' }}>
+                                    OUR <span style={{ color: 'var(--primary-color)', fontWeight: '700' }}>TECH</span>
+                                </h2>
+                                <p style={{ fontSize: '0.9rem', color: '#666', lineHeight: '1.6', marginBottom: '2rem', maxWidth: '500px' }}>
+                                    We deliver precision-engineered solutions using advanced machinery and modern manufacturing processes. Our technology ensures consistent quality, efficient production, and reliable performance across industries.
+                                </p>
+                                <Link to="/segments/automotive" style={{ textDecoration: 'none' }}>
+                                    <motion.button
+                                        className="btn"
+                                        initial="initial"
+                                        whileHover="hover"
+                                        variants={{
+                                            initial: { backgroundColor: 'var(--primary-color)', color: 'black', border: '2px solid var(--primary-color)' },
+                                            hover: { backgroundColor: 'rgba(255, 192, 61, 0)', color: 'var(--primary-color)', border: '2px solid var(--primary-color)' }
+                                        }}
+                                        transition={{ duration: 0.1, ease: "easeInOut" }}
+                                        style={{
+                                            padding: '0.8rem 2rem',
+                                            fontSize: '0.9rem',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '0.5rem',
+                                            cursor: 'pointer',
+                                            borderRadius: '8px',
+                                            fontWeight: '700',
+                                            textTransform: 'uppercase'
+                                        }}
+                                    >
+                                        Know More
+                                        <motion.span
+                                            variants={{
+                                                initial: { x: 0 },
+                                                hover: { x: 5 }
+                                            }}
+                                            transition={{ type: "spring", stiffness: 300 }}
+                                            style={{ display: 'flex', alignItems: 'center' }}
+                                        >
+                                            <ArrowRight size={20} />
+                                        </motion.span>
+                                    </motion.button>
+                                </Link>
+                            </div>
                         </motion.div>
-                    </Link>
+
+                        {/* Video Side (Right) */}
+                        <div style={{
+                            borderRadius: '8px',
+                            overflow: 'hidden',
+                            boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
+                            zIndex: 1,
+                            background: '#000'
+                        }} className="mobile-hide">
+                            <video
+                                autoPlay
+                                loop
+                                muted
+                                playsInline
+                                style={{
+                                    width: '100%',
+                                    height: '100%',
+                                    objectFit: 'cover',
+                                    transition: 'opacity 1s ease-in-out'
+                                }}
+                            >
+                                <source src="/videos/Out_Tech.mp4" type="video/mp4" />
+                            </video>
+                        </div>
+                    </div>
                 </div>
             </section>
+
+            {/* Our Clients Section - Overlapping Style */}
+            <section className="section desktop-white-section" style={{
+                overflow: 'hidden'
+            }}>
+                <div className="container" style={{ position: 'relative' }}>
+                    <div className="grid grid-2" style={{ alignItems: 'center', gap: '0' }}>
+                        {/* Content Card Side (Left) */}
+                        <motion.div
+                            initial={{ opacity: 0, x: -50 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true }}
+                            className="mobile-overlap-reset mobile-order-first desktop-white-card"
+                            style={{
+                                padding: '4rem 5rem',
+                                marginRight: '-10%',
+                                zIndex: 2,
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                gap: '2.5rem'
+                            }}
+                        >
+                            {/* Theme Graphic */}
+                            <div style={{ flexShrink: 0, width: '60px', marginTop: '5px' }} className="mobile-hide">
+                                <svg width="60" height="80" viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M0 0 L20 0 L60 40 L60 60 L20 20 L0 20 Z" fill="var(--primary-color)" />
+                                    <path d="M0 30 L20 30 L60 70 L60 90 L20 50 L0 50 Z" fill="var(--primary-color)" />
+                                </svg>
+                            </div>
+
+
+                            <div>
+                                <h5 style={{ color: '#666', letterSpacing: '2px', fontWeight: '400', marginBottom: '0.8rem', fontSize: '0.9rem', textTransform: 'uppercase' }}>WORKING WITH THE</h5>
+                                <h2 style={{ fontSize: 'clamp(1.8rem, 5vw, 2.5rem)', fontWeight: '200', color: '#333', marginBottom: '1.5rem', textTransform: 'uppercase', lineHeight: '1.2' }}>
+                                    BEST CLIENTS & <br /> <span style={{ color: 'var(--primary-color)', fontWeight: '700' }}>PARTNERS</span>
+                                </h2>
+                                <p style={{ fontSize: '1.1rem', color: '#666', lineHeight: '1.8', marginBottom: '2.5rem', maxWidth: '500px' }}>
+                                    We take pride in collaborating with industry leaders to deliver world-class precision components and manufacturing excellence.
+                                </p>
+                                <Link to="/about/clients" style={{ textDecoration: 'none' }}>
+                                    <motion.button
+                                        className="btn"
+                                        initial="initial"
+                                        whileHover="hover"
+                                        variants={{
+                                            initial: { backgroundColor: 'var(--primary-color)', color: 'black', border: '2px solid var(--primary-color)' },
+                                            hover: { backgroundColor: 'rgba(255, 192, 61, 0)', color: 'var(--primary-color)', border: '2px solid var(--primary-color)' }
+                                        }}
+                                        transition={{ duration: 0.1, ease: "easeInOut" }}
+                                        style={{
+                                            padding: '0.8rem 2rem',
+                                            fontSize: '0.9rem',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '0.5rem',
+                                            cursor: 'pointer',
+                                            borderRadius: '8px',
+                                            fontWeight: '700',
+                                            textTransform: 'uppercase'
+                                        }}
+                                    >
+                                        Know More
+                                        <motion.span
+                                            variants={{
+                                                initial: { x: 0 },
+                                                hover: { x: 5 }
+                                            }}
+                                            transition={{ type: "spring", stiffness: 300 }}
+                                            style={{ display: 'flex', alignItems: 'center' }}
+                                        >
+                                            <ArrowRight size={20} />
+                                        </motion.span>
+                                    </motion.button>
+                                </Link>
+                            </div>
+                        </motion.div>
+
+                        {/* Logo Grid Side (Right) */}
+                        <div style={{
+                            padding: '5rem 4rem',
+                            borderRadius: '8px',
+                            zIndex: 1,
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(3, 1fr)',
+                            gap: '4rem 2rem',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            minHeight: '400px'
+                        }} className="mobile-hide desktop-gray-box">
+                            {loading ? (
+                                <div style={{ gridColumn: 'span 3', display: 'flex', justifyContent: 'center' }}>
+                                    <Loader2 className="animate-spin" size={32} color="var(--primary-color)" />
+                                </div>
+                            ) : clients.length > 0 ? (
+                                clients.map((client, index) => (
+                                    <motion.div
+                                        key={index}
+                                        whileHover={{ scale: 1.1 }}
+                                        style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+                                    >
+                                        <div style={{ width: '120px', height: '60px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                            <img
+                                                src={client.photo}
+                                                alt={client.name}
+                                                width="120"
+                                                height="60"
+                                                loading="lazy"
+                                                style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+                                            />
+                                        </div>
+                                    </motion.div>
+                                ))
+                            ) : (
+                                <div style={{ gridColumn: 'span 3', textAlign: 'center', color: '#888' }}>
+                                    Partnering with industry leaders.
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <style>{`
+                .animate-spin {
+                    animation: spin 1s linear infinite;
+                }
+                @keyframes spin {
+                    from { transform: rotate(0deg); }
+                    to { transform: rotate(360deg); }
+                }
+                @media (max-width: 1024px) {
+                    .hero-btns { flex-direction: column !important; align-items: center; }
+                    .hero-btn-primary, .hero-btn-outline { 
+                        width: 100% !important; 
+                        padding: 0.8rem 1.5rem !important; 
+                        font-size: 0.95rem !important; 
+                        justify-content: center;
+                    }
+                    .mobile-hide { display: none !important; }
+                    .mobile-overlap-reset { 
+                        margin-left: 0 !important; 
+                        margin-right: 0 !important; 
+                        padding: 2rem 1.5rem !important;
+                        background: transparent !important;
+                        box-shadow: none !important;
+                        border: none !important;
+                    }
+                    .mobile-order-first { order: -1 !important; }
+                    .mobile-text-center { text-align: center !important; }
+                    .green-para { display: none !important; }
+                    .desktop-gray-box { background: transparent !important; box-shadow: none !important; }
+                    .desktop-white-section { background: transparent !important; }
+                    .desktop-white-card { background: transparent !important; box-shadow: none !important; }
+                }
+
+                @media (min-width: 1025px) {
+                    .desktop-white-section { background: white !important; }
+                    .desktop-white-card { background: white !important; box-shadow: 0 30px 60px rgba(0,0,0,0.12) !important; }
+                    .desktop-gray-box { background: #f8f8f8 !important; box-shadow: 0 20px 40px rgba(0,0,0,0.05) !important; }
+                }
+            `}</style>
         </>
     );
 };

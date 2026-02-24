@@ -50,7 +50,7 @@ const FAQItem = ({ question, answer, isOpen, onClick }) => {
                     textAlign: 'left'
                 }}
             >
-                <span style={{ fontSize: '1.1rem', fontWeight: '600', color: isOpen ? 'var(--primary-color)' : 'black', fontFamily: 'var(--font-heading)' }}>
+                <span style={{ fontSize: '1.1rem', fontWeight: '800', color: isOpen ? 'var(--primary-color)' : 'black', fontFamily: 'var(--font-heading)' }}>
                     {question}
                 </span>
                 <motion.div

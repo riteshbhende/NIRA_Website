@@ -1,29 +1,25 @@
 import { motion } from 'framer-motion';
 import { Mail, Briefcase, MapPin, Clock } from 'lucide-react';
+import PageHero from '../../components/PageHero';
+import { AngledSlider } from '../../components/AngledSlider';
 
 const Career = () => {
+    const lifeImages = [
+        { id: 1, url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=800', title: 'Collaborative Environment' },
+        { id: 2, url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=800', title: 'Advanced Infrastructure' },
+        { id: 3, url: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&q=80&w=800', title: 'Our Diverse Team' },
+        { id: 4, url: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&q=80&w=800', title: 'Team Excellence' },
+        { id: 5, url: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80&w=800', title: 'Leadership & Mentorship' },
+        { id: 6, url: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=800', title: 'Expert Engineering' },
+    ];
+
     return (
         <div className="page-wrapper">
-            {/* Page Header */}
-            <section style={{
-                background: `linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&q=80') center/cover fixed no-repeat`,
-                color: 'white',
-                padding: '8rem 0 4rem',
-                textAlign: 'center'
-            }}>
-                <div className="container">
-                    <motion.h1
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        style={{ fontFamily: 'var(--font-heading)', fontSize: '3.5rem', marginBottom: '1rem' }}
-                    >
-                        Join Our <span style={{ color: 'var(--primary-color)' }}>Team</span>
-                    </motion.h1>
-                    <p style={{ color: 'white', fontSize: '1.2rem', opacity: 0.9, maxWidth: '600px', margin: '0 auto' }}>
-                        Build your career with a leader in precision manufacturing.
-                    </p>
-                </div>
-            </section>
+            <PageHero
+                path={['Home', 'About Us', 'Career']}
+                backgroundImage="/images/hero/Career.avif"
+                backgroundPosition="center 60%"
+            />
 
             {/* Introduction */}
             <section className="section" style={{ background: 'white' }}>
@@ -34,6 +30,21 @@ const Career = () => {
                         continuous learning, and excellence. Whether you are an experienced professional or starting your career,
                         we provide opportunities to work on challenging projects and grow with us.
                     </p>
+                </div>
+            </section>
+
+            {/* Life at NIRA Section */}
+            <section className="section" style={{ background: '#fcfcfc', padding: '6rem 0', overflow: 'hidden' }}>
+                <div className="container" style={{ marginBottom: '3rem' }}>
+                    <div style={{ textAlign: 'center' }}>
+                        <h5 style={{ color: 'var(--primary-color)', fontWeight: '700', letterSpacing: '2px', textTransform: 'uppercase' }}>OUR CULTURE</h5>
+                        <h2 style={{ fontSize: '3rem', fontWeight: '800', color: 'black' }}>Life at <span style={{ color: 'var(--primary-color)' }}>NIRA</span></h2>
+                        <div style={{ width: '80px', height: '4px', background: 'var(--primary-color)', margin: '1.5rem auto' }}></div>
+                    </div>
+                </div>
+
+                <div style={{ padding: '0 0' }}>
+                    <AngledSlider items={lifeImages} speed={40} angle={15} />
                 </div>
             </section>
 

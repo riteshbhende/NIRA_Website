@@ -28,7 +28,7 @@
   --header-height: 80px;
 
   /* Typography */
-  --font-heading: 'Space Grotesk', sans-serif;
+  --font-heading: 'Montserrat', sans-serif;
   --font-body: 'Plus Jakarta Sans', sans-serif;
 
   /* Animations */
@@ -41,12 +41,20 @@
   padding: 0;
 }
 
+html,
+body,
+#root {
+  overflow-x: hidden;
+  width: 100%;
+}
+
 body {
   font-family: var(--font-body);
-  background-color: var(--light-bg);
+  background-color: #fcfcfc;
+  /* Premium subtle off-white */
   color: var(--text-dark);
   line-height: 1.6;
-  overflow-x: hidden;
+  font-weight: 200;
 }
 
 /* Typography Utilities */
@@ -58,6 +66,7 @@ h5,
 h6 {
   font-family: var(--font-heading);
   font-weight: 700;
+  /* Bold for headlines */
   line-height: 1.2;
 }
 
@@ -95,7 +104,7 @@ ul {
 .container {
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0 var(--container-padding);
+  padding: 0 1.25rem;
 }
 
 .section {
@@ -119,7 +128,22 @@ ul {
   grid-template-columns: repeat(4, 1fr);
 }
 
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 1024px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 768px) {
+  .section {
+    padding: 4rem 0;
+  }
 
   .grid-2,
   .grid-3,
@@ -128,7 +152,73 @@ ul {
   }
 
   h1 {
-    font-size: 2.5rem;
+    font-size: 2.2rem !important;
+  }
+
+  h2 {
+    font-size: 1.8rem !important;
+  }
+
+  h3 {
+    font-size: 1.4rem !important;
+  }
+
+  .container {
+    padding: 0 1.5rem;
+  }
+
+  /* Responsive Utilities */
+  .mobile-stack {
+    flex-direction: column !important;
+    gap: 1.5rem !important;
+  }
+
+  .mobile-text-center {
+    text-align: center !important;
+  }
+
+  .mobile-hide {
+    display: none !important;
+  }
+
+  .mobile-order-first {
+    order: -1 !important;
+  }
+
+  .mobile-overlap-reset {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 2rem !important;
+    width: 100% !important;
+  }
+
+  .mobile-aspect-square {
+    aspect-ratio: 1/1 !important;
+  }
+
+  .mobile-h-auto {
+    height: auto !important;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 1.8rem !important;
+  }
+
+  h2 {
+    font-size: 1.5rem !important;
+  }
+
+  p {
+    font-size: 0.9rem;
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.85rem;
   }
 }
 
@@ -139,7 +229,7 @@ ul {
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
   border-radius: 4px;
-  font-weight: 600;
+  font-weight: 200;
   cursor: pointer;
   transition: all var(--transition-speed);
   border: none;
@@ -256,4 +346,77 @@ ul {
 
 textarea.form-input {
   resize: none;
+}
+
+/* --- Font Utility Classes --- */
+
+/* Space Grotesk (300-700) */
+.space-grotesk {
+  font-family: "Space Grotesk", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+/* Plus Jakarta Sans (200-800) */
+.plus-jakarta-sans {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+/* Montserrat (100-900) */
+.montserrat {
+  font-family: "Montserrat", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+/* Noto Sans (100-900) */
+.noto-sans {
+  font-family: "Noto Sans", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-variation-settings: "wdth" 100;
+}
+
+/* Weight Utility Classes */
+.fw-100 {
+  font-weight: 100;
+}
+
+.fw-200 {
+  font-weight: 200;
+}
+
+.fw-300 {
+  font-weight: 300;
+}
+
+.fw-400 {
+  font-weight: 400;
+}
+
+.fw-500 {
+  font-weight: 500;
+}
+
+.fw-600 {
+  font-weight: 600;
+}
+
+.fw-700 {
+  font-weight: 700;
+}
+
+.fw-800 {
+  font-weight: 800;
+}
+
+.fw-900 {
+  font-weight: 900;
+}
+
+/* Quick application of light style */
+.light-style {
+  font-weight: 200;
 }
