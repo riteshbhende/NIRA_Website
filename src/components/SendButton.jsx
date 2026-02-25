@@ -1,10 +1,10 @@
 import React from 'react';
 import styled from 'styled-components';
 
-const SendButton = () => {
+const SendButton = ({ loading }) => {
   return (
     <StyledWrapper>
-      <button type="submit">
+      <button type="submit" disabled={loading} style={{ opacity: loading ? 0.7 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}>
         <div className="svg-wrapper-1">
           <div className="svg-wrapper">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={24} height={24}>
@@ -13,7 +13,7 @@ const SendButton = () => {
             </svg>
           </div>
         </div>
-        <span>Send Message</span>
+        <span>{loading ? 'Sending...' : 'Send Message'}</span>
       </button>
     </StyledWrapper>
   );

@@ -1,10 +1,68 @@
-import { motion } from 'framer-motion';
-import { Phone, Mail, MapPin } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Phone, Mail, MapPin, CheckCircle, AlertCircle } from 'lucide-react';
 import SendButton from '../components/SendButton';
 import FAQ from '../components/FAQ';
 import PageHero from '../components/PageHero';
 
 const Contact = () => {
+    const [formData, setFormData] = useState({
+        name: '',
+        email: '',
+        subject: '',
+        message: '',
+        honeypot: '' // Anti-spam field
+    });
+
+    const [status, setStatus] = useState({
+        loading: false,
+        success: false,
+        error: null
+    });
+
+    const handleChange = (e) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value
+        });
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        // Basic frontend validation
+        if (!formData.name || !formData.email || !formData.message) {
+            setStatus({ ...status, error: 'Please fill in all required fields.' });
+            return;
+        }
+
+        setStatus({ loading: true, success: false, error: null });
+
+        try {
+            const response = await fetch('/api/contact', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                setStatus({ loading: false, success: true, error: null });
+                setFormData({ name: '', email: '', subject: '', message: '', honeypot: '' });
+
+                // Clear success message after 5 seconds
+                setTimeout(() => setStatus(prev => ({ ...prev, success: false })), 5000);
+            } else {
+                throw new Error(data.message || 'Something went wrong. Please try again.');
+            }
+        } catch (err) {
+            setStatus({ loading: false, success: false, error: err.message });
+        }
+    };
+
     return (
         <div className="page-wrapper">
             <PageHero
@@ -75,29 +133,100 @@ const Contact = () => {
                                 background: 'var(--light-bg)',
                                 padding: '3rem',
                                 borderRadius: '12px',
-                                border: '2px solid transparent', // Invisible border initially to prevent layout shift
+                                border: '2px solid transparent',
                                 boxShadow: '0 10px 40px rgba(0,0,0,0.1)'
                             }}
                         >
                             <h3 style={{ marginBottom: '1.5rem', color: 'black' }}>Send us a Message</h3>
-                            <form style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+
+                            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                                {/* Honeypot field - hidden from users */}
+                                <div style={{ display: 'none' }}>
+                                    <input
+                                        type="text"
+                                        name="honeypot"
+                                        value={formData.honeypot}
+                                        onChange={handleChange}
+                                        tabIndex="-1"
+                                        autoComplete="off"
+                                    />
+                                </div>
+
                                 <div>
-                                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: 'black' }}>Your Name</label>
-                                    <input type="text" placeholder="Jagdish Babalsure" className="form-input" />
+                                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: 'black' }}>Your Name *</label>
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        placeholder="Jagdish Babalsure"
+                                        className="form-input"
+                                        value={formData.name}
+                                        onChange={handleChange}
+                                        required
+                                    />
                                 </div>
                                 <div>
-                                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: 'black' }}>Email Address</label>
-                                    <input type="email" placeholder="jagdishbabalsure@gmail.com" className="form-input" />
+                                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: 'black' }}>Email Address *</label>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        placeholder="jagdishbabalsure@gmail.com"
+                                        className="form-input"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        required
+                                    />
                                 </div>
                                 <div>
                                     <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: 'black' }}>Subject</label>
-                                    <input type="text" placeholder="Project Inquiry" className="form-input" />
+                                    <input
+                                        type="text"
+                                        name="subject"
+                                        placeholder="Project Inquiry"
+                                        className="form-input"
+                                        value={formData.subject}
+                                        onChange={handleChange}
+                                    />
                                 </div>
                                 <div>
-                                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: 'black' }}>Message</label>
-                                    <textarea rows="4" placeholder="How can we help you?" className="form-input"></textarea>
+                                    <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: 'black' }}>Message *</label>
+                                    <textarea
+                                        name="message"
+                                        rows="4"
+                                        placeholder="How can we help you?"
+                                        className="form-input"
+                                        value={formData.message}
+                                        onChange={handleChange}
+                                        required
+                                    ></textarea>
                                 </div>
-                                <SendButton />
+
+                                <AnimatePresence>
+                                    {status.error && (
+                                        <motion.div
+                                            initial={{ opacity: 0, height: 0 }}
+                                            animate={{ opacity: 1, height: 'auto' }}
+                                            exit={{ opacity: 0, height: 0 }}
+                                            style={{ color: '#dc2626', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem' }}
+                                        >
+                                            <AlertCircle size={18} />
+                                            {status.error}
+                                        </motion.div>
+                                    )}
+
+                                    {status.success && (
+                                        <motion.div
+                                            initial={{ opacity: 0, height: 0 }}
+                                            animate={{ opacity: 1, height: 'auto' }}
+                                            exit={{ opacity: 0, height: 0 }}
+                                            style={{ color: '#16a34a', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem' }}
+                                        >
+                                            <CheckCircle size={18} />
+                                            Message sent successfully! We'll get back to you soon.
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+
+                                <SendButton loading={status.loading} />
                             </form>
                         </motion.div>
                     </div>
