@@ -1,11 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Phone, Mail, MapPin, CheckCircle, AlertCircle } from 'lucide-react';
+import { GoogleReCaptchaProvider, useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import SendButton from '../components/SendButton';
 import FAQ from '../components/FAQ';
 import PageHero from '../components/PageHero';
 
-const Contact = () => {
+
+const ContactContent = () => {
+    const { executeRecaptcha } = useGoogleReCaptcha();
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -30,6 +33,12 @@ const Contact = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        // Anti-spam check
+        if (formData.honeypot) {
+            console.warn('Bot detected');
+            return;
+        }
+
         // Basic frontend validation
         if (!formData.name || !formData.email || !formData.message) {
             setStatus({ ...status, error: 'Please fill in all required fields.' });
@@ -39,27 +48,43 @@ const Contact = () => {
         setStatus({ loading: true, success: false, error: null });
 
         try {
-            const response = await fetch('/api/contact', {
+            // 1. Generate reCAPTCHA Token
+            if (!executeRecaptcha) {
+                throw new Error('reCAPTCHA security service not yet available. Please try again.');
+            }
+            const recaptchaToken = await executeRecaptcha('contact_form_submit');
+
+            // 2. Secure Email via Firebase Cloud Function (Production Ready)
+            // Token is verified on the backend before the email is sent.
+            const response = await fetch('https://us-central1-nira-55d6c.cloudfunctions.net/sendContactEmail', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(formData),
+                body: JSON.stringify({
+                    name: formData.name,
+                    email: formData.email,
+                    subject: formData.subject || 'NIRA Contact Form',
+                    message: formData.message,
+                    recaptchaToken: recaptchaToken
+                }),
             });
 
-            const data = await response.json();
-
-            if (response.ok) {
-                setStatus({ loading: false, success: true, error: null });
-                setFormData({ name: '', email: '', subject: '', message: '', honeypot: '' });
-
-                // Clear success message after 5 seconds
-                setTimeout(() => setStatus(prev => ({ ...prev, success: false })), 5000);
-            } else {
-                throw new Error(data.message || 'Something went wrong. Please try again.');
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || 'Failed to send message via secure server.');
             }
+
+            setStatus({ loading: false, success: true, error: null });
+            setFormData({ name: '', email: '', subject: '', message: '', honeypot: '' });
+            setTimeout(() => setStatus(prev => ({ ...prev, success: false })), 5000);
         } catch (err) {
-            setStatus({ loading: false, success: false, error: err.message });
+            console.error('Detailed Contact Form Error:', err);
+            setStatus({
+                loading: false,
+                success: false,
+                error: err.message || 'Service unavailable. Please check the browser console for details.'
+            });
         }
     };
 
@@ -72,7 +97,14 @@ const Contact = () => {
 
             <section className="section" style={{ background: 'white' }}>
                 <div className="container">
-                    <div className="grid grid-2" style={{ gap: '4rem' }}>
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.8 }}
+                        className="grid grid-2"
+                        style={{ gap: '4rem' }}
+                    >
                         {/* Contact Info */}
                         <div>
                             <h2 style={{ marginBottom: '2rem', color: 'black' }}>Get In Touch</h2>
@@ -229,7 +261,7 @@ const Contact = () => {
                                 <SendButton loading={status.loading} />
                             </form>
                         </motion.div>
-                    </div>
+                    </motion.div>
                 </div>
             </section>
 
@@ -242,6 +274,9 @@ const Contact = () => {
                     <div className="grid grid-3" style={{ gap: '2rem' }}>
                         {/* Pune Plant Map */}
                         <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
                             whileHover={{ y: -5, borderColor: 'var(--primary-color)', boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}
                             transition={{ duration: 0.3 }}
                             style={{
@@ -272,8 +307,11 @@ const Contact = () => {
 
                         {/* Nashik Plant Map */}
                         <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
                             whileHover={{ y: -5, borderColor: 'var(--primary-color)', boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}
-                            transition={{ duration: 0.3 }}
+                            transition={{ duration: 0.3, delay: 0.1 }}
                             style={{
                                 background: 'white',
                                 padding: '1.5rem',
@@ -302,8 +340,11 @@ const Contact = () => {
 
                         {/* Plant 3 Moi Map */}
                         <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
                             whileHover={{ y: -5, borderColor: 'var(--primary-color)', boxShadow: '0 20px 40px rgba(0,0,0,0.15)' }}
-                            transition={{ duration: 0.3 }}
+                            transition={{ duration: 0.3, delay: 0.2 }}
                             style={{
                                 background: 'white',
                                 padding: '1.5rem',
@@ -335,5 +376,11 @@ const Contact = () => {
         </div >
     );
 };
+
+const Contact = () => (
+    <GoogleReCaptchaProvider reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}>
+        <ContactContent />
+    </GoogleReCaptchaProvider>
+);
 
 export default Contact;

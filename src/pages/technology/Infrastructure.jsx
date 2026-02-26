@@ -237,7 +237,13 @@ const Infrastructure = () => {
                 }}
             >
                 <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.85)' }} />
-                <div style={{ position: 'relative', zIndex: 10, maxWidth: '800px', margin: '0 auto' }}>
+                <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8 }}
+                    style={{ position: 'relative', zIndex: 10, maxWidth: '800px', margin: '0 auto' }}
+                >
                     <h1 style={{ fontSize: '2.5rem', fontWeight: '300', letterSpacing: '0.15em', marginBottom: '1.5rem', textTransform: 'uppercase' }}>
                         INFRASTRUCTURE <span style={{ color: 'var(--primary-color)', fontWeight: '800' }}>& FACILITIES</span>
                     </h1>
@@ -250,14 +256,19 @@ const Infrastructure = () => {
                     <p style={{ color: '#666', lineHeight: '1.8', fontSize: '1rem' }}>
                         With ongoing capacity expansion and the addition of advanced equipment such as tube laser cutting and high-tonnage press brakes, NIRA Industries is committed to world-class manufacturing standards, faster lead times, and sustainable growth.
                     </p>
-                </div>
+                </motion.div>
             </section>
 
             {/* Manufacturing Processes Section */}
             <section style={{ padding: '4rem 1.5rem', background: '#fff' }}>
-                <h2 style={{ fontSize: '2rem', fontWeight: '300', letterSpacing: '0.2em', textAlign: 'center', marginBottom: '3rem', color: '#111', textTransform: 'uppercase' }}>
+                <motion.h2
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    style={{ fontSize: '2rem', fontWeight: '300', letterSpacing: '0.2em', textAlign: 'center', marginBottom: '3rem', color: '#111', textTransform: 'uppercase' }}
+                >
                     MANUFACTURING PROCESSES
-                </h2>
+                </motion.h2>
                 <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
                     {processes.map((process, index) => (
                         <ProcessCard key={process.title} {...process} />
@@ -267,9 +278,14 @@ const Infrastructure = () => {
 
             {/* Testing Facility Section */}
             <section className="section-light" style={{ padding: '4rem 1.5rem', background: '#f9f9f9' }}>
-                <h2 style={{ fontSize: '2rem', fontWeight: '300', letterSpacing: '0.2em', textAlign: 'center', marginBottom: '3rem', color: '#111', textTransform: 'uppercase' }}>
+                <motion.h2
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    style={{ fontSize: '2rem', fontWeight: '300', letterSpacing: '0.2em', textAlign: 'center', marginBottom: '3rem', color: '#111', textTransform: 'uppercase' }}
+                >
                     TESTING FACILITY
-                </h2>
+                </motion.h2>
                 <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
                     {tests.map((test, index) => (
                         <ProcessCard key={test.title} {...test} />

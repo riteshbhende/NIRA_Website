@@ -183,14 +183,15 @@ const Navbar = () => {
                                                 style={{
                                                     display: 'block',
                                                     padding: '0.75rem 1.5rem',
-                                                    color: 'var(--text-dark)',
+                                                    color: location.pathname === sub.path ? 'var(--primary-color)' : 'var(--text-dark)',
                                                     textDecoration: 'none',
                                                     fontSize: '0.85rem',
                                                     transition: '0.2s',
                                                     fontWeight: '500',
                                                     fontFamily: 'var(--font-heading)',
                                                     textTransform: 'uppercase',
-                                                    letterSpacing: '1px'
+                                                    letterSpacing: '1px',
+                                                    backgroundColor: location.pathname === sub.path ? 'rgba(255, 192, 61, 0.05)' : 'transparent'
                                                 }}
                                                 className="dropdown-item"
                                             >
@@ -278,7 +279,7 @@ const Navbar = () => {
                                                         style={{
                                                             display: 'block',
                                                             padding: '0.75rem 0',
-                                                            color: '#666',
+                                                            color: location.pathname === sub.path ? 'var(--primary-color)' : '#666',
                                                             textDecoration: 'none',
                                                             fontSize: '0.9rem',
                                                             fontWeight: '500',

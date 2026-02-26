@@ -35,6 +35,86 @@ const Counter = ({ from, to }) => {
     return <motion.span ref={ref}>{rounded}</motion.span>;
 };
 
+const TypingText = ({ texts }) => {
+    const [index, setIndex] = useState(0);
+    const [subIndex, setSubIndex] = useState(0);
+    const [reverse, setReverse] = useState(false);
+    const [blink, setBlink] = useState(true);
+
+    // Typing speed logic
+    useEffect(() => {
+        if (subIndex === texts[index].length + 1 && !reverse) {
+            setTimeout(() => setReverse(true), 2000);
+            return;
+        }
+
+        if (subIndex === 0 && reverse) {
+            setReverse(false);
+            setIndex((prev) => (prev + 1) % texts.length);
+            return;
+        }
+
+        const timeout = setTimeout(() => {
+            setSubIndex((prev) => prev + (reverse ? -1 : 1));
+        }, reverse ? 75 : 150);
+
+        return () => clearTimeout(timeout);
+    }, [subIndex, index, reverse, texts]);
+
+    // Blinking cursor
+    useEffect(() => {
+        const timeout2 = setTimeout(() => {
+            setBlink((prev) => !prev);
+        }, 500);
+        return () => clearTimeout(timeout2);
+    }, [blink]);
+
+    return (
+        <span style={{
+            color: 'var(--accent-color)',
+            fontWeight: '700',
+            display: 'inline-grid',
+            textAlign: 'left',
+            verticalAlign: 'bottom'
+        }}>
+            {/* Hidden shell to reserve the max width */}
+            <span style={{ gridArea: '1/1', visibility: 'hidden', whiteSpace: 'nowrap' }}>
+                {texts.reduce((a, b) => a.length > b.length ? a : b)}
+            </span>
+            {/* Visible typing text */}
+            <span style={{ gridArea: '1/1', whiteSpace: 'nowrap' }}>
+                {`${texts[index].substring(0, subIndex)}`}
+                <span style={{ opacity: blink ? 1 : 0, color: 'var(--accent-color)' }}>|</span>
+            </span>
+        </span>
+    );
+};
+
+const HeaderReveal = ({ text, color = '#111', fontWeight = '300' }) => {
+    const words = text.split(" ");
+    return (
+        <h2 style={{ fontSize: 'clamp(1.8rem, 5vw, 2.5rem)', fontWeight: fontWeight, letterSpacing: '0.15em', marginBottom: '2rem', textTransform: 'uppercase', color: color }}>
+            {words.map((word, i) => (
+                <span key={i} style={{ display: 'inline-block', overflow: 'hidden', verticalAlign: 'bottom' }}>
+                    <motion.span
+                        initial={{ y: "100%" }}
+                        whileInView={{ y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.8, delay: i * 0.1, ease: [0.2, 0.65, 0.3, 0.9] }}
+                        style={{ display: 'inline-block' }}
+                    >
+                        {word === "NIRA" || word === "INDUSTRIES" || word === "DIVERSE" || word === "GREEN" || word === "TECH" || word === "PEOPLE" || word === "PARTNERS" ? (
+                            <span style={{ color: 'var(--primary-color)', fontWeight: '800', marginLeft: i === 0 ? 0 : '0.4em' }}>{word}</span>
+                        ) : (
+                            <span style={{ marginLeft: i === 0 ? 0 : '0.4em' }}>{word}</span>
+                        )}
+                    </motion.span>
+                </span>
+            ))}
+        </h2>
+    );
+};
+
 const SectionWithVideoBackground = () => {
     const videoRef = useRef(null);
     const containerRef = useRef(null);
@@ -258,8 +338,8 @@ const Home = () => {
                         transition={{ duration: 0.8 }}
                         style={{ maxWidth: '900px', margin: '0 auto', textAlign: 'center' }}
                     >
-                        <h1 style={{ fontSize: 'clamp(2rem, 10vw, 5.5rem)', marginBottom: '2rem', lineHeight: '1.2', fontWeight: '300' }}>
-                            Delivering <span style={{ color: 'var(--accent-color)', fontWeight: '700' }}>Excellence</span> in Manufacturing
+                        <h1 style={{ fontSize: 'clamp(2rem, 8vw, 5.5rem)', marginTop: '3rem', marginBottom: '2rem', lineHeight: '1.2', fontWeight: '300', height: 'auto', minHeight: '1.2em' }}>
+                            Delivering <TypingText texts={["Excellence", "Precision", "Innovation", "Quality"]} /> <br className="mobile-hide" /> in Manufacturing
                         </h1>
                         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }} className="hero-btns">
                             <Link to="/products">
@@ -268,43 +348,97 @@ const Home = () => {
                                     initial="initial"
                                     whileHover="hover"
                                     variants={{
-                                        initial: { backgroundColor: 'var(--primary-color)', color: 'black', border: '2px solid var(--primary-color)' },
-                                        hover: { backgroundColor: 'rgba(255, 192, 61, 0)', color: 'var(--primary-color)', border: '2px solid var(--primary-color)' }
+                                        initial: {
+                                            backgroundColor: 'var(--primary-color)',
+                                            color: 'black',
+                                            border: '2px solid var(--primary-color)',
+                                            boxShadow: '0 0 0 rgba(255, 192, 61, 0)'
+                                        },
+                                        hover: {
+                                            backgroundColor: 'rgba(255, 192, 61, 0)',
+                                            color: 'var(--primary-color)',
+                                            border: '2px solid var(--primary-color)',
+                                            boxShadow: '0 0 20px rgba(255, 192, 61, 0.4)',
+                                            scale: 1.05
+                                        }
                                     }}
-                                    transition={{ duration: 0.1, ease: "easeInOut" }}
+                                    transition={{ duration: 0.3, ease: "easeOut" }}
                                     style={{
-                                        padding: '1.2rem 2.5rem',
-                                        fontSize: '1.1rem',
+                                        padding: '0.8rem 2rem',
+                                        fontSize: '1rem',
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: '0.5rem',
                                         cursor: 'pointer',
-                                        borderRadius: '8px'
+                                        borderRadius: '8px',
+                                        fontWeight: '700',
+                                        position: 'relative',
+                                        overflow: 'hidden'
                                     }}
                                 >
-                                    Explore Products
-                                    <motion.span
+                                    {/* Shine Overlay */}
+                                    <motion.div
                                         variants={{
-                                            initial: { x: 0 },
-                                            hover: { x: 5 }
+                                            initial: { left: '-100%' },
+                                            hover: { left: '100%' }
                                         }}
-                                        transition={{ type: "spring", stiffness: 300 }}
-                                        style={{ display: 'flex', alignItems: 'center' }}
-                                    >
-                                        <ArrowRight size={20} />
-                                    </motion.span>
+                                        transition={{ duration: 0.6, ease: "easeInOut" }}
+                                        style={{
+                                            position: 'absolute',
+                                            top: 0,
+                                            width: '50%',
+                                            height: '100%',
+                                            background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)',
+                                            transform: 'skewX(-25deg)',
+                                            zIndex: 1
+                                        }}
+                                    />
+
+                                    <span style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                        Explore Products
+                                        <motion.span
+                                            variants={{
+                                                initial: { x: 0 },
+                                                hover: { x: 5 }
+                                            }}
+                                            transition={{ type: "spring", stiffness: 300 }}
+                                        >
+                                            <ArrowRight size={20} />
+                                        </motion.span>
+                                    </span>
                                 </motion.button>
                             </Link>
                             <Link to="/contact">
-                                <button className="btn btn-outline hero-btn-outline" style={{
-                                    borderColor: 'white',
-                                    color: 'white',
-                                    padding: '1.2rem 2.5rem',
-                                    fontSize: '1.1rem',
-                                    cursor: 'pointer'
-                                }}>
+                                <motion.button
+                                    className="btn hero-btn-outline"
+                                    initial="initial"
+                                    whileHover="hover"
+                                    variants={{
+                                        initial: {
+                                            borderColor: 'rgba(255, 255, 255, 0.5)',
+                                            color: 'white',
+                                            backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                                            backdropFilter: 'blur(5px)'
+                                        },
+                                        hover: {
+                                            borderColor: 'var(--primary-color)',
+                                            color: 'var(--primary-color)',
+                                            backgroundColor: 'rgba(255, 192, 61, 0.1)',
+                                            scale: 1.02
+                                        }
+                                    }}
+                                    transition={{ duration: 0.2 }}
+                                    style={{
+                                        padding: '0.8rem 2rem',
+                                        fontSize: '1rem',
+                                        cursor: 'pointer',
+                                        borderRadius: '8px',
+                                        border: '2px solid',
+                                        fontWeight: '500'
+                                    }}
+                                >
                                     Contact Us
-                                </button>
+                                </motion.button>
                             </Link>
                         </div>
                     </motion.div>
@@ -315,11 +449,14 @@ const Home = () => {
             <section className="section section-light" style={{ background: '#ffffff' }}>
                 <div className="container">
                     <div className="grid grid-2" style={{ alignItems: 'center' }}>
-                        <div>
+                        <motion.div
+                            initial={{ opacity: 0, x: -50 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.8 }}
+                        >
                             <h5 style={{ color: 'var(--primary-color)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '4px', marginBottom: '1.2rem', fontSize: '0.8rem' }}>SINCE 2017</h5>
-                            <h2 style={{ fontSize: 'clamp(1.8rem, 5vw, 2.5rem)', fontWeight: '300', letterSpacing: '0.15em', marginBottom: '2rem', textTransform: 'uppercase', color: '#111' }}>
-                                WE ARE <span style={{ color: 'var(--primary-color)', fontWeight: '800' }}>NIRA INDUSTRIES</span>
-                            </h2>
+                            <HeaderReveal text="WE ARE NIRA INDUSTRIES" />
                             <p style={{ fontSize: '1.1rem', color: '#555', lineHeight: '1.8', marginBottom: '1.5rem' }}>
                                 NIRA Industries is a progressive, technology-driven engineering and manufacturing company specializing in precision sheet metal and wire-formed components, serving automotive and non-automotive industries since 2017.
                             </p>
@@ -342,8 +479,14 @@ const Home = () => {
                                     KNOW MORE ABOUT US
                                 </motion.button>
                             </Link>
-                        </div>
-                        <div style={{ position: 'relative', borderRadius: '12px', overflow: 'hidden' }}>
+                        </motion.div>
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            whileInView={{ opacity: 1, scale: 1 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 1 }}
+                            style={{ position: 'relative', borderRadius: '12px', overflow: 'hidden' }}
+                        >
                             <img
                                 src="/images/hero/Home_About.jpg"
                                 alt="NIRA Manufacturing Facility"
@@ -356,7 +499,7 @@ const Home = () => {
                                 boxShadow: 'inset 0 0 200px rgba(0,0,0,0.8)',
                                 pointerEvents: 'none'
                             }} />
-                        </div>
+                        </motion.div>
                     </div>
                 </div>
             </section>
@@ -366,9 +509,7 @@ const Home = () => {
             <section className="section" style={{ background: '#f8f8f8', padding: '8rem 0' }}>
                 <div className="container">
                     <div style={{ textAlign: 'center', marginBottom: '5rem' }}>
-                        <h2 style={{ fontSize: '3rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '4px', color: '#666' }}>
-                            WE ARE <span style={{ color: 'var(--primary-color)' }}>DIVERSE</span>
-                        </h2>
+                        <HeaderReveal text="WE ARE DIVERSE" color="#666" fontWeight="800" />
                     </div>
 
                     <div className="grid grid-3" style={{ gap: '4rem 2.5rem' }}>
@@ -473,18 +614,7 @@ const Home = () => {
                         className="mobile-text-center"
                         style={{ padding: '2rem 0' }}
                     >
-                        <h2 style={{
-                            fontSize: 'clamp(2.2rem, 8vw, 3.5rem)',
-                            fontWeight: '800',
-                            letterSpacing: '5px',
-                            marginBottom: '2rem',
-                            textTransform: 'uppercase',
-                            color: '#fff',
-                            display: 'block',
-                            width: '100%'
-                        }}>
-                            WE ARE <span style={{ color: 'var(--primary-color)' }}>GREEN</span>
-                        </h2>
+                        <HeaderReveal text="WE ARE GREEN" color="#fff" fontWeight="800" />
 
                         <p className="green-para" style={{
                             fontSize: '1.2rem',
@@ -499,21 +629,31 @@ const Home = () => {
 
                         <Link to="/about/excellence">
                             <motion.button
-                                whileHover={{
-                                    scale: 1.05,
-                                    backgroundColor: 'var(--primary-color)',
-                                    color: '#000'
+                                initial="initial"
+                                whileHover="hover"
+                                whileTap="tap"
+                                variants={{
+                                    initial: {
+                                        borderColor: 'rgba(255, 255, 255, 0.5)',
+                                        color: 'white',
+                                        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                                        backdropFilter: 'blur(10px)'
+                                    },
+                                    hover: {
+                                        borderColor: 'var(--primary-color)',
+                                        color: 'var(--primary-color)',
+                                        backgroundColor: 'rgba(255, 192, 61, 0.1)',
+                                        scale: 1.05
+                                    },
+                                    tap: { scale: 0.95 }
                                 }}
-                                whileTap={{ scale: 0.95 }}
                                 transition={{ duration: 0.2 }}
                                 style={{
-                                    padding: '1rem 2.5rem',
-                                    fontSize: '1rem',
+                                    padding: '0.8rem 2rem',
+                                    fontSize: '0.95rem',
                                     fontWeight: '700',
-                                    color: '#333',
-                                    background: '#e5e7eb',
-                                    border: 'none',
-                                    borderRadius: '4px',
+                                    border: '2px solid',
+                                    borderRadius: '8px',
                                     cursor: 'pointer',
                                     textTransform: 'uppercase',
                                     letterSpacing: '1px',
@@ -535,11 +675,17 @@ const Home = () => {
                 color: 'var(--text-dark)'
             }}>
                 <div className="container">
-                    <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.8 }}
+                        style={{ textAlign: 'center', marginBottom: '4rem' }}
+                    >
                         <h5 style={{ color: 'var(--primary-color)', fontWeight: '700' }}>WHAT WE DO</h5>
                         <h2 style={{ color: 'black' }}>Our Products</h2>
                         <p style={{ color: 'var(--text-dark)' }}>Precision-engineered components for automotive, industrial, and consumer applications.</p>
-                    </div>
+                    </motion.div>
 
                     <div style={{ padding: '2rem 0' }}>
                         <ThreeDImageCarousel
@@ -582,24 +728,31 @@ const Home = () => {
                 <div className="container" style={{ position: 'relative' }}>
                     <div className="grid grid-2" style={{ alignItems: 'center', gap: '0' }}>
                         {/* Image Side */}
-                        <div style={{
-                            borderRadius: '8px',
-                            overflow: 'hidden',
-                            boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
-                            zIndex: 1
-                        }} className="mobile-hide">
+                        <motion.div
+                            initial={{ opacity: 0, x: -100 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, amount: 0.3 }}
+                            transition={{ duration: 1, ease: "easeOut" }}
+                            style={{
+                                borderRadius: '8px',
+                                overflow: 'hidden',
+                                boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
+                                zIndex: 1
+                            }} className="mobile-hide"
+                        >
                             <img
                                 src="/images/team/our_people.avif"
                                 alt="Our People"
                                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             />
-                        </div>
+                        </motion.div>
 
                         {/* Content Side */}
                         <motion.div
-                            initial={{ opacity: 0, x: 50 }}
+                            initial={{ opacity: 0, x: 100 }}
                             whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
+                            viewport={{ once: true, amount: 0.3 }}
+                            transition={{ duration: 1, ease: "easeOut" }}
                             className="mobile-overlap-reset desktop-white-card"
                             style={{
                                 padding: 'clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 5rem)',
@@ -622,9 +775,7 @@ const Home = () => {
 
 
                             <div>
-                                <h2 style={{ fontSize: 'clamp(1.6rem, 4vw, 2.5rem)', fontWeight: '200', color: '#333', marginBottom: '1.5rem', textTransform: 'uppercase' }}>
-                                    KNOW OUR <span style={{ color: 'var(--primary-color)', fontWeight: '700' }}>PEOPLE</span>
-                                </h2>
+                                <HeaderReveal text="KNOW OUR PEOPLE" color="#333" fontWeight="200" />
                                 <p style={{ fontSize: '0.9rem', color: '#666', lineHeight: '1.6', marginBottom: '2rem', maxWidth: '500px' }}>
                                     Meet the dedicated professionals behind NIRA Industries, driven by engineering expertise, teamwork, and a commitment to continuous improvement. Their skills and passion power our innovation and deliver consistent value to our customers.
                                 </p>
@@ -677,9 +828,10 @@ const Home = () => {
                     <div className="grid grid-2" style={{ alignItems: 'center', gap: '0' }}>
                         {/* Content Side (Left) */}
                         <motion.div
-                            initial={{ opacity: 0, x: -50 }}
+                            initial={{ opacity: 0, x: -100 }}
                             whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
+                            viewport={{ once: true, amount: 0.3 }}
+                            transition={{ duration: 1, ease: "easeOut" }}
                             className="mobile-overlap-reset mobile-order-first desktop-white-card"
                             style={{
                                 padding: 'clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 5rem)',
@@ -700,9 +852,7 @@ const Home = () => {
 
 
                             <div>
-                                <h2 style={{ fontSize: 'clamp(1.6rem, 4vw, 2.5rem)', fontWeight: '200', color: '#333', marginBottom: '1.5rem', textTransform: 'uppercase' }}>
-                                    OUR <span style={{ color: 'var(--primary-color)', fontWeight: '700' }}>TECH</span>
-                                </h2>
+                                <HeaderReveal text="OUR TECH" color="#333" fontWeight="200" />
                                 <p style={{ fontSize: '0.9rem', color: '#666', lineHeight: '1.6', marginBottom: '2rem', maxWidth: '500px' }}>
                                     We deliver precision-engineered solutions using advanced machinery and modern manufacturing processes. Our technology ensures consistent quality, efficient production, and reliable performance across industries.
                                 </p>
@@ -745,13 +895,19 @@ const Home = () => {
                         </motion.div>
 
                         {/* Video Side (Right) */}
-                        <div style={{
-                            borderRadius: '8px',
-                            overflow: 'hidden',
-                            boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
-                            zIndex: 1,
-                            background: '#000'
-                        }} className="mobile-hide">
+                        <motion.div
+                            initial={{ opacity: 0, x: 100 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, amount: 0.3 }}
+                            transition={{ duration: 1, ease: "easeOut" }}
+                            style={{
+                                borderRadius: '8px',
+                                overflow: 'hidden',
+                                boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
+                                zIndex: 1,
+                                background: '#000'
+                            }} className="mobile-hide"
+                        >
                             <video
                                 autoPlay
                                 loop
@@ -766,7 +922,7 @@ const Home = () => {
                             >
                                 <source src="/videos/Out_Tech.mp4" type="video/mp4" />
                             </video>
-                        </div>
+                        </motion.div>
                     </div>
                 </div>
             </section>
@@ -779,9 +935,10 @@ const Home = () => {
                     <div className="grid grid-2" style={{ alignItems: 'center', gap: '0' }}>
                         {/* Content Card Side (Left) */}
                         <motion.div
-                            initial={{ opacity: 0, x: -50 }}
+                            initial={{ opacity: 0, x: -100 }}
                             whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
+                            viewport={{ once: true, amount: 0.3 }}
+                            transition={{ duration: 1, ease: "easeOut" }}
                             className="mobile-overlap-reset mobile-order-first desktop-white-card"
                             style={{
                                 padding: '4rem 5rem',
@@ -802,13 +959,18 @@ const Home = () => {
 
 
                             <div>
-                                <h5 style={{ color: '#666', letterSpacing: '2px', fontWeight: '400', marginBottom: '0.8rem', fontSize: '0.9rem', textTransform: 'uppercase' }}>WORKING WITH THE</h5>
-                                <h2 style={{ fontSize: 'clamp(1.8rem, 5vw, 2.5rem)', fontWeight: '200', color: '#333', marginBottom: '1.5rem', textTransform: 'uppercase', lineHeight: '1.2' }}>
-                                    BEST CLIENTS & <br /> <span style={{ color: 'var(--primary-color)', fontWeight: '700' }}>PARTNERS</span>
-                                </h2>
-                                <p style={{ fontSize: '1.1rem', color: '#666', lineHeight: '1.8', marginBottom: '2.5rem', maxWidth: '500px' }}>
-                                    We take pride in collaborating with industry leaders to deliver world-class precision components and manufacturing excellence.
-                                </p>
+                                <motion.div
+                                    initial={{ opacity: 0, y: 20 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.8, delay: 0.2 }}
+                                >
+                                    <h5 style={{ color: '#666', letterSpacing: '2px', fontWeight: '400', marginBottom: '0.8rem', fontSize: '0.9rem', textTransform: 'uppercase' }}>WORKING WITH THE</h5>
+                                    <HeaderReveal text="BEST CLIENTS & PARTNERS" color="#333" fontWeight="200" />
+                                    <p style={{ fontSize: '1.1rem', color: '#666', lineHeight: '1.8', marginBottom: '2.5rem', maxWidth: '500px' }}>
+                                        We take pride in collaborating with industry leaders to deliver world-class precision components and manufacturing excellence.
+                                    </p>
+                                </motion.div>
                                 <Link to="/about/clients" style={{ textDecoration: 'none' }}>
                                     <motion.button
                                         className="btn"
@@ -848,17 +1010,23 @@ const Home = () => {
                         </motion.div>
 
                         {/* Logo Grid Side (Right) */}
-                        <div style={{
-                            padding: '5rem 4rem',
-                            borderRadius: '8px',
-                            zIndex: 1,
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(3, 1fr)',
-                            gap: '4rem 2rem',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            minHeight: '400px'
-                        }} className="mobile-hide desktop-gray-box">
+                        <motion.div
+                            initial={{ opacity: 0, x: 100 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, amount: 0.3 }}
+                            transition={{ duration: 1, ease: "easeOut" }}
+                            style={{
+                                padding: '5rem 4rem',
+                                borderRadius: '8px',
+                                zIndex: 1,
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(3, 1fr)',
+                                gap: '4rem 2rem',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                minHeight: '400px'
+                            }} className="mobile-hide desktop-gray-box"
+                        >
                             {loading ? (
                                 <div style={{ gridColumn: 'span 3', display: 'flex', justifyContent: 'center' }}>
                                     <Loader2 className="animate-spin" size={32} color="var(--primary-color)" />
@@ -887,7 +1055,7 @@ const Home = () => {
                                     Partnering with industry leaders.
                                 </div>
                             )}
-                        </div>
+                        </motion.div>
                     </div>
                 </div>
             </section>

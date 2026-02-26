@@ -12,6 +12,7 @@ import Clients from './pages/about/Clients';
 import Excellence from './pages/about/Excellence';
 import Certifications from './pages/about/Certifications';
 import Career from './pages/about/Career';
+import JobDetail from './pages/about/JobDetail';
 
 // Segments Pages
 import Automotive from './pages/segments/Automotive';
@@ -74,6 +75,7 @@ const AppContent = () => {
             <Route path="/about/locations" element={<Contact />} /> {/* Redirecting locations to contact/map for now */}
             <Route path="/about/certifications" element={<Certifications />} />
             <Route path="/career" element={<Career />} />
+            <Route path="/career/:jobId" element={<JobDetail />} />
 
             {/* Segments Submenu */}
             <Route path="/segments/automotive" element={<Automotive />} />

@@ -6,7 +6,7 @@ import SocialLinks from './SocialLinks';
 
 const Footer = () => {
     return (
-        <footer style={{ backgroundColor: '#000', color: 'white', padding: '4rem 0 2rem', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+        <footer style={{ backgroundColor: '#000', color: 'white', padding: '1.5rem 0 2rem', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
             <div className="container" style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 2rem' }}>
 
                 {/* Main Row with dividers */}

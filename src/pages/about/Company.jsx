@@ -162,7 +162,13 @@ const Company = () => {
             {/* 1. About NIRA Industries (Overview) */}
             <section style={styles.meetTeam}>
                 <div style={styles.meetTeamOverlay} />
-                <div style={{ position: 'relative', zIndex: 10, maxWidth: '800px', margin: '0 auto' }}>
+                <motion.div
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 1 }}
+                    style={{ position: 'relative', zIndex: 10, maxWidth: '800px', margin: '0 auto' }}
+                >
                     <h2 style={{ fontSize: '2.5rem', fontWeight: '300', letterSpacing: '0.15em', marginBottom: '1.5rem', textTransform: 'uppercase' }}>
                         ABOUT <span style={{ color: 'var(--primary-color)', fontWeight: '800' }}>NIRA INDUSTRIES</span>
                     </h2>
@@ -172,7 +178,7 @@ const Company = () => {
                     <p style={{ color: '#666', lineHeight: '1.8', fontSize: '1rem' }}>
                         With advanced facilities at Nashik, Chakan, and Moi, we integrate technology, digital systems, and skilled manpower to ensure operational excellence and customer satisfaction. Driven by engineering expertise and a strong work culture, we remain committed to sustainable growth, innovation, and long-term value creation.
                     </p>
-                </div>
+                </motion.div>
             </section>
 
             {/* 2. Our Journey (Timeline) */}
@@ -338,8 +344,11 @@ const Company = () => {
                 <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
                     {/* Vision */}
                     <motion.div
+                        initial={{ opacity: 0, x: -50 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
                         whileHover={{ y: -10, scale: 1.02, boxShadow: '0 30px 60px rgba(0,0,0,0.12)' }}
-                        transition={{ duration: 0.3 }}
+                        transition={{ duration: 0.8 }}
                         style={{ flex: '1', minWidth: '300px', textAlign: 'center', padding: '4rem 2rem', backgroundColor: '#fff', borderRadius: '12px', boxShadow: '0 20px 40px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '1px solid #eee', cursor: 'default' }}
                     >
                         <div style={{ color: 'var(--primary-dark)', marginBottom: '1.5rem' }}>
@@ -353,8 +362,11 @@ const Company = () => {
 
                     {/* Mission */}
                     <motion.div
+                        initial={{ opacity: 0, x: 50 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
                         whileHover={{ y: -10, scale: 1.02, boxShadow: '0 30px 60px rgba(0,0,0,0.15)' }}
-                        transition={{ duration: 0.3 }}
+                        transition={{ duration: 0.8 }}
                         style={{ flex: '1', minWidth: '300px', textAlign: 'center', padding: '4rem 2rem', backgroundColor: 'var(--primary-color)', color: '#000', borderRadius: '12px', boxShadow: '0 20px 40px rgba(0,0,0,0.1)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'default' }}
                     >
                         <div style={{ marginBottom: '1.5rem' }}>
@@ -409,7 +421,13 @@ const Company = () => {
             {/* 7. Our Policies */}
             <section style={styles.policies}>
                 <div style={styles.meetTeamOverlay} />
-                <div style={{ position: 'relative', zIndex: 10 }}>
+                <motion.div
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8 }}
+                    style={{ position: 'relative', zIndex: 10 }}
+                >
                     <h2 style={{ fontSize: '2.5rem', fontWeight: '300', letterSpacing: '0.2em', textAlign: 'center', marginBottom: '4rem', color: '#111' }}>
                         OUR POLICIES
                     </h2>
@@ -439,7 +457,7 @@ const Company = () => {
                             </p>
                         </motion.div>
                     </div>
-                </div>
+                </motion.div>
             </section>
 
             {/* Join Our Team CTA */}

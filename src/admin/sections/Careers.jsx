@@ -1,51 +1,139 @@
-import React, { useState } from 'react';
-import { Plus, Edit2, Trash2, Briefcase, MapPin, Users } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Plus, Edit2, Trash2, Briefcase, MapPin, Users, Calendar, DollarSign, X, Check, Clock } from 'lucide-react';
+import { db } from '../../config/firebase';
+import {
+    collection,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    doc,
+    onSnapshot,
+    query,
+    orderBy,
+    serverTimestamp,
+    Timestamp
+} from 'firebase/firestore';
 
 const AdminCareers = () => {
-    // Mock data for initial display
-    const [jobs, setJobs] = useState([
-        { id: 1, title: 'Senior CNC Machine Operator', department: 'Production', location: 'Ahmedabad, Gujarat', type: 'Full-time', description: 'Experienced operator for 5-axis CNC machines with focus on precision components.' },
-        { id: 2, title: 'Quality Assurance Engineer', department: 'Quality', location: 'Ahmedabad, Gujarat', type: 'Full-time', description: 'Responsible for monitoring production quality and maintaining IATF 16949 standards.' },
-        { id: 3, title: 'Design Engineer (SolidWorks)', department: 'R&D', location: 'Pune, Maharashtra', type: 'Full-time', description: 'Product design and manufacturing process development for wire forms.' },
-        { id: 4, title: 'Production Manager', department: 'Operations', location: 'Ahmedabad, Gujarat', type: 'Full-time', description: 'Overseeing daily production targets and workforce management.' },
-    ]);
-
+    const [jobs, setJobs] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingJob, setEditingJob] = useState(null);
-    const [formData, setFormData] = useState({ title: '', department: '', location: '', type: 'Full-time', description: '' });
 
-    const handleDelete = (id) => {
+    const initialFormState = {
+        title: '',
+        department: '',
+        location: '',
+        employmentType: 'Full-time',
+        description: '',
+        salaryRange: '',
+        status: 'active',
+        expiryDate: '',
+        requirements: ['']
+    };
+
+    const [formData, setFormData] = useState(initialFormState);
+
+    useEffect(() => {
+        const q = query(collection(db, 'job_roles'), orderBy('createdAt', 'desc'));
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const jobsData = snapshot.docs.map(doc => {
+                const data = doc.data();
+                return {
+                    id: doc.id,
+                    ...data,
+                    // Convert Firestore timestamps to string for input[type="date"]
+                    expiryDate: data.expiryDate ? new Date(data.expiryDate.seconds * 1000).toISOString().split('T')[0] : ''
+                };
+            });
+            setJobs(jobsData);
+            setLoading(false);
+        });
+        return () => unsubscribe();
+    }, []);
+
+    const handleDelete = async (id) => {
         if (window.confirm('Are you sure you want to delete this job role? This action cannot be undone.')) {
-            setJobs(jobs.filter(j => j.id !== id));
+            try {
+                await deleteDoc(doc(db, 'job_roles', id));
+            } catch (error) {
+                alert('Error deleting job: ' + error.message);
+            }
         }
     };
 
     const handleEdit = (job) => {
         setEditingJob(job);
         setFormData({
-            title: job.title,
-            department: job.department,
-            location: job.location,
-            type: job.type,
-            description: job.description
+            title: job.title || '',
+            department: job.department || '',
+            location: job.location || '',
+            employmentType: job.employmentType || 'Full-time',
+            description: job.description || '',
+            salaryRange: job.salaryRange || '',
+            status: job.status || 'active',
+            expiryDate: job.expiryDate || '',
+            requirements: job.requirements && job.requirements.length > 0 ? job.requirements : ['']
         });
         setIsModalOpen(true);
     };
 
     const handleAdd = () => {
         setEditingJob(null);
-        setFormData({ title: '', department: '', location: '', type: 'Full-time', description: '' });
+        setFormData(initialFormState);
         setIsModalOpen(true);
     };
 
-    const handleSubmit = (e) => {
+    const handleRequirementChange = (index, value) => {
+        const newRequirements = [...formData.requirements];
+        newRequirements[index] = value;
+        setFormData({ ...formData, requirements: newRequirements });
+    };
+
+    const addRequirement = () => {
+        setFormData({ ...formData, requirements: [...formData.requirements, ''] });
+    };
+
+    const removeRequirement = (index) => {
+        if (formData.requirements.length === 1) return;
+        const newRequirements = formData.requirements.filter((_, i) => i !== index);
+        setFormData({ ...formData, requirements: newRequirements });
+    };
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        if (editingJob) {
-            setJobs(jobs.map(j => j.id === editingJob.id ? { ...j, ...formData } : j));
-        } else {
-            setJobs([{ ...formData, id: Date.now() }, ...jobs]);
+
+        const submissionData = {
+            ...formData,
+            // Filter out empty requirements
+            requirements: formData.requirements.filter(req => req.trim() !== ''),
+            // Convert expiryDate string back to Firestore Timestamp
+            expiryDate: formData.expiryDate ? Timestamp.fromDate(new Date(formData.expiryDate)) : null
+        };
+
+        try {
+            if (editingJob) {
+                await updateDoc(doc(db, 'job_roles', editingJob.id), submissionData);
+            } else {
+                await addDoc(collection(db, 'job_roles'), {
+                    ...submissionData,
+                    createdAt: serverTimestamp()
+                });
+            }
+            setIsModalOpen(false);
+            setFormData(initialFormState);
+        } catch (error) {
+            alert('Error saving job: ' + error.message);
         }
-        setIsModalOpen(false);
+    };
+
+    const toggleStatus = async (job) => {
+        const newStatus = job.status === 'active' ? 'closed' : 'active';
+        try {
+            await updateDoc(doc(db, 'job_roles', job.id), { status: newStatus });
+        } catch (error) {
+            alert('Error toggling status: ' + error.message);
+        }
     };
 
     return (
@@ -78,48 +166,76 @@ const AdminCareers = () => {
 
             {/* Jobs Table */}
             <div style={{ backgroundColor: '#fff', border: '1px solid #eee', overflow: 'hidden' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                    <thead style={{ backgroundColor: '#111', color: '#fff' }}>
-                        <tr>
-                            <th style={{ padding: '1.25rem 2rem', fontSize: '0.8rem', letterSpacing: '1px', fontWeight: '700' }}>ROLE TITLE</th>
-                            <th style={{ padding: '1.25rem 2rem', fontSize: '0.8rem', letterSpacing: '1px', fontWeight: '700' }}>DEPARTMENT</th>
-                            <th style={{ padding: '1.25rem 2rem', fontSize: '0.8rem', letterSpacing: '1px', fontWeight: '700' }}>LOCATION</th>
-                            <th style={{ padding: '1.25rem 2rem', fontSize: '0.8rem', letterSpacing: '1px', fontWeight: '700' }}>ACTIONS</th>
-                        </tr>
-                    </thead>
-                    <tbody style={{ color: '#444' }}>
-                        {jobs.map((job) => (
-                            <tr key={job.id} style={{ borderBottom: '1px solid #eee' }}>
-                                <td style={{ padding: '1.5rem 2rem' }}>
-                                    <div style={{ fontWeight: '700', fontSize: '1rem', color: '#111', marginBottom: '0.25rem' }}>{job.title}</div>
-                                    <div style={{ fontSize: '0.8rem', color: '#888' }}>{job.type}</div>
-                                </td>
-                                <td style={{ padding: '1.5rem 2rem' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem' }}>
-                                        <Users size={14} color="#FFC03D" />
-                                        {job.department}
-                                    </div>
-                                </td>
-                                <td style={{ padding: '1.5rem 2rem' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem' }}>
-                                        <MapPin size={14} color="#FFC03D" />
-                                        {job.location}
-                                    </div>
-                                </td>
-                                <td style={{ padding: '1.5rem 2rem' }}>
-                                    <div style={{ display: 'flex', gap: '1rem' }}>
-                                        <button onClick={() => handleEdit(job)} title="Edit" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#444' }}>
-                                            <Edit2 size={18} />
-                                        </button>
-                                        <button onClick={() => handleDelete(job.id)} title="Delete" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444' }}>
-                                            <Trash2 size={18} />
-                                        </button>
-                                    </div>
-                                </td>
+                {loading ? (
+                    <div style={{ padding: '3rem', textAlign: 'center' }}>Loading job roles...</div>
+                ) : (
+                    <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                        <thead style={{ backgroundColor: '#111', color: '#fff' }}>
+                            <tr>
+                                <th style={{ padding: '1.25rem 2rem', fontSize: '0.8rem', letterSpacing: '1px', fontWeight: '700' }}>ROLE TITLE</th>
+                                <th style={{ padding: '1.25rem 2rem', fontSize: '0.8rem', letterSpacing: '1px', fontWeight: '700' }}>DEPARTMENT</th>
+                                <th style={{ padding: '1.25rem 2rem', fontSize: '0.8rem', letterSpacing: '1px', fontWeight: '700' }}>STATUS</th>
+                                <th style={{ padding: '1.25rem 2rem', fontSize: '0.8rem', letterSpacing: '1px', fontWeight: '700' }}>ACTIONS</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody style={{ color: '#444' }}>
+                            {jobs.map((job) => (
+                                <tr key={job.id} style={{ borderBottom: '1px solid #eee' }}>
+                                    <td style={{ padding: '1.5rem 2rem' }}>
+                                        <div style={{ fontWeight: '700', fontSize: '1rem', color: '#111', marginBottom: '0.25rem' }}>{job.title}</div>
+                                        <div style={{ fontSize: '0.8rem', color: '#888', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                                            <Briefcase size={12} /> {job.employmentType} • <MapPin size={12} /> {job.location}
+                                        </div>
+                                    </td>
+                                    <td style={{ padding: '1.5rem 2rem' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem' }}>
+                                            <Users size={14} color="#FFC03D" />
+                                            {job.department}
+                                        </div>
+                                    </td>
+                                    <td style={{ padding: '1.5rem 2rem' }}>
+                                        <button
+                                            onClick={() => toggleStatus(job)}
+                                            style={{
+                                                padding: '0.4rem 0.8rem',
+                                                fontSize: '0.75rem',
+                                                fontWeight: '700',
+                                                border: 'none',
+                                                cursor: 'pointer',
+                                                backgroundColor: job.status === 'active' ? '#dcfce7' : '#fee2e2',
+                                                color: job.status === 'active' ? '#166534' : '#991b1b',
+                                                borderRadius: '4px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '0.3rem'
+                                            }}
+                                        >
+                                            {job.status === 'active' ? <Check size={12} /> : <X size={12} />}
+                                            {job.status.toUpperCase()}
+                                        </button>
+                                    </td>
+                                    <td style={{ padding: '1.5rem 2rem' }}>
+                                        <div style={{ display: 'flex', gap: '1rem' }}>
+                                            <button onClick={() => handleEdit(job)} title="Edit" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#444' }}>
+                                                <Edit2 size={18} />
+                                            </button>
+                                            <button onClick={() => handleDelete(job.id)} title="Delete" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444' }}>
+                                                <Trash2 size={18} />
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                            {jobs.length === 0 && (
+                                <tr>
+                                    <td colSpan="4" style={{ padding: '3rem', textAlign: 'center', color: '#888' }}>
+                                        No job roles found. Create one to get started.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                )}
             </div>
 
             {/* Modal */}
@@ -137,51 +253,61 @@ const AdminCareers = () => {
                     <div style={{
                         backgroundColor: '#fff',
                         width: '100%',
-                        maxWidth: '600px',
+                        maxWidth: '700px',
+                        maxHeight: '90vh',
                         padding: '3rem',
-                        boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)'
+                        boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
+                        overflowY: 'auto'
                     }}>
-                        <h2 style={{ fontSize: '1.5rem', fontWeight: '800', marginBottom: '2rem', textTransform: 'uppercase' }}>
-                            {editingJob ? 'Edit Job Role' : 'Add New Job Role'}
-                        </h2>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+                            <h2 style={{ fontSize: '1.5rem', fontWeight: '800', textTransform: 'uppercase' }}>
+                                {editingJob ? 'Edit Job Role' : 'Add New Job Role'}
+                            </h2>
+                            <button onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+                                <X size={24} />
+                            </button>
+                        </div>
 
                         <form onSubmit={handleSubmit}>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
                                 <div style={{ gridColumn: 'span 2' }}>
-                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>JOB TITLE</label>
+                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>JOB TITLE *</label>
                                     <input
                                         required
                                         type="text"
                                         value={formData.title}
                                         onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                        placeholder="e.g. Frontend Developer"
                                         style={{ width: '100%', padding: '0.8rem', border: '1px solid #ddd', fontSize: '0.9rem' }}
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>DEPARTMENT</label>
+                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>DEPARTMENT *</label>
                                     <input
                                         required
                                         type="text"
                                         value={formData.department}
                                         onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                                        placeholder="e.g. Engineering"
                                         style={{ width: '100%', padding: '0.8rem', border: '1px solid #ddd', fontSize: '0.9rem' }}
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>LOCATION</label>
+                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>LOCATION *</label>
                                     <input
                                         required
                                         type="text"
                                         value={formData.location}
                                         onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                                        placeholder="e.g. Mumbai"
                                         style={{ width: '100%', padding: '0.8rem', border: '1px solid #ddd', fontSize: '0.9rem' }}
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>JOB TYPE</label>
+                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>EMPLOYMENT TYPE</label>
                                     <select
-                                        value={formData.type}
-                                        onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                                        value={formData.employmentType}
+                                        onChange={(e) => setFormData({ ...formData, employmentType: e.target.value })}
                                         style={{ width: '100%', padding: '0.8rem', border: '1px solid #ddd', fontSize: '0.9rem' }}
                                     >
                                         <option value="Full-time">Full-time</option>
@@ -190,14 +316,86 @@ const AdminCareers = () => {
                                         <option value="Internship">Internship</option>
                                     </select>
                                 </div>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>SALARY RANGE</label>
+                                    <input
+                                        type="text"
+                                        value={formData.salaryRange}
+                                        onChange={(e) => setFormData({ ...formData, salaryRange: e.target.value })}
+                                        placeholder="e.g. 9000-17000"
+                                        style={{ width: '100%', padding: '0.8rem', border: '1px solid #ddd', fontSize: '0.9rem' }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>EXPIRY DATE</label>
+                                    <input
+                                        type="date"
+                                        value={formData.expiryDate}
+                                        onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
+                                        style={{ width: '100%', padding: '0.8rem', border: '1px solid #ddd', fontSize: '0.9rem' }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>INITIAL STATUS</label>
+                                    <select
+                                        value={formData.status}
+                                        onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                                        style={{ width: '100%', padding: '0.8rem', border: '1px solid #ddd', fontSize: '0.9rem' }}
+                                    >
+                                        <option value="active">Active</option>
+                                        <option value="closed">Closed</option>
+                                    </select>
+                                </div>
                                 <div style={{ gridColumn: 'span 2' }}>
-                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>DESCRIPTION</label>
+                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>DESCRIPTION *</label>
                                     <textarea
-                                        rows="4"
+                                        required
+                                        rows="3"
                                         value={formData.description}
                                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                                        placeholder="We are looking for..."
                                         style={{ width: '100%', padding: '0.8rem', border: '1px solid #ddd', fontSize: '0.9rem', resize: 'vertical' }}
                                     ></textarea>
+                                </div>
+                                <div style={{ gridColumn: 'span 2' }}>
+                                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', color: '#666' }}>REQUIREMENTS (Array)</label>
+                                    {formData.requirements.map((req, index) => (
+                                        <div key={index} style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                                            <input
+                                                type="text"
+                                                value={req}
+                                                onChange={(e) => handleRequirementChange(index, e.target.value)}
+                                                placeholder={`Requirement #${index + 1}`}
+                                                style={{ flex: 1, padding: '0.6rem', border: '1px solid #ddd', fontSize: '0.85rem' }}
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => removeRequirement(index)}
+                                                style={{ background: '#fee2e2', border: 'none', color: '#991b1b', cursor: 'pointer', padding: '0 0.5rem' }}
+                                            >
+                                                <X size={16} />
+                                            </button>
+                                        </div>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        onClick={addRequirement}
+                                        style={{
+                                            backgroundColor: '#f5f5f5',
+                                            border: '1px dashed #ccc',
+                                            width: '100%',
+                                            padding: '0.5rem',
+                                            fontSize: '0.8rem',
+                                            fontWeight: '700',
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            gap: '0.4rem'
+                                        }}
+                                    >
+                                        <Plus size={14} /> ADD REQUIREMENT
+                                    </button>
                                 </div>
                             </div>
 

@@ -38,9 +38,10 @@ const Products = () => {
                                 <motion.div
                                     key={product.id || idx}
                                     className="card"
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: idx * 0.1 }}
+                                    initial={{ opacity: 0, y: 30 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true, amount: 0.1 }}
+                                    transition={{ duration: 0.6, delay: (idx % 3) * 0.1 }}
                                     whileHover="hover"
                                     variants={{
                                         hover: {
@@ -96,7 +97,13 @@ const Products = () => {
 
             {/* CTA */}
             <section className="section" style={{ background: 'var(--light-bg)', textAlign: 'center' }}>
-                <div className="container">
+                <motion.div
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8 }}
+                    className="container"
+                >
                     <h2 style={{ marginBottom: '1.5rem', color: 'black' }}>Need a Custom Solution?</h2>
                     <p style={{ maxWidth: '600px', margin: '0 auto 2.5rem', color: 'var(--text-dark)' }}>
                         We specialize in custom manufacturing. Send us your drawings or requirements, and we'll provide a competitive quote.
@@ -104,7 +111,7 @@ const Products = () => {
                     <Link to="/contact" className="btn btn-primary" style={{ padding: '1rem 3rem' }}>
                         Enquire Now
                     </Link>
-                </div>
+                </motion.div>
             </section>
         </div>
     );

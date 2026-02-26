@@ -12,11 +12,18 @@ const SubPage = ({ title, category, description, image }) => {
             />
 
             <section className="section section-light">
-                <div className="container" style={{ maxWidth: '900px', textAlign: 'center' }}>
+                <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8 }}
+                    className="container"
+                    style={{ maxWidth: '900px', textAlign: 'center' }}
+                >
                     <p style={{ fontSize: '1.3rem', lineHeight: '1.8', color: 'var(--text-dark)', fontWeight: '500' }}>
                         {description}
                     </p>
-                </div>
+                </motion.div>
             </section>
         </div>
     );

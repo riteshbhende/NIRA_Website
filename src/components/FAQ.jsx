@@ -81,11 +81,18 @@ const FAQItem = ({ question, answer, isOpen, onClick }) => {
 };
 
 const FAQ = () => {
-    const [activeIndex, setActiveIndex] = useState(0);
+    const [activeIndex, setActiveIndex] = useState(null);
 
     return (
         <section className="section" style={{ background: 'white', padding: '5rem 0' }}>
-            <div className="container" style={{ maxWidth: '800px' }}>
+            <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8 }}
+                className="container"
+                style={{ maxWidth: '800px' }}
+            >
                 <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
                     <h2 style={{ color: 'black' }}>Frequently Asked Questions</h2>
                     <p style={{ color: '#666', fontSize: '1.1rem' }}>
@@ -104,7 +111,7 @@ const FAQ = () => {
                         />
                     ))}
                 </div>
-            </div>
+            </motion.div>
         </section>
     );
 };

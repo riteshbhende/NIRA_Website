@@ -45,15 +45,28 @@ const Excellence = () => {
                 </div>
 
                 <div style={{ maxWidth: '1000px', margin: '0 auto', textAlign: 'center', position: 'relative', zIndex: 1 }}>
-                    <h2 style={{ fontSize: '2.5rem', fontWeight: '400', color: '#666', marginBottom: '0.5rem', letterSpacing: '2px' }}>
-                        BUSINESS <span style={{ color: 'var(--primary-color)', fontWeight: '700' }}>EXCELLENCE</span>
-                    </h2>
-                    <p style={{ color: '#666', fontSize: '1rem', lineHeight: '1.6', maxWidth: '800px', margin: '0 auto 4rem' }}>
-                        We have adopted Total Productive Maintenance (TPM) & 5S as part of our operational excellence initiative. TPM & 5S helps us improve our efficiency and productivity and enables us to maintain and enhance the integrity of production and systems quality.
-                    </p>
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.8 }}
+                    >
+                        <h2 style={{ fontSize: '2.5rem', fontWeight: '400', color: '#666', marginBottom: '0.5rem', letterSpacing: '2px' }}>
+                            BUSINESS <span style={{ color: 'var(--primary-color)', fontWeight: '700' }}>EXCELLENCE</span>
+                        </h2>
+                        <p style={{ color: '#666', fontSize: '1rem', lineHeight: '1.6', maxWidth: '800px', margin: '0 auto 4rem' }}>
+                            We have adopted Total Productive Maintenance (TPM) & 5S as part of our operational excellence initiative. TPM & 5S helps us improve our efficiency and productivity and enables us to maintain and enhance the integrity of production and systems quality.
+                        </p>
+                    </motion.div>
 
                     {/* Excellence Diagram (The "House") */}
-                    <div style={{ maxWidth: '800px', margin: '0 auto', position: 'relative' }}>
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 1, delay: 0.2 }}
+                        style={{ maxWidth: '800px', margin: '0 auto', position: 'relative' }}
+                    >
                         {/* Roof */}
                         <div style={{
                             width: '100%',
@@ -113,7 +126,7 @@ const Excellence = () => {
                                 Continuously strive for customer Satisfaction by focusing on people, process & System improvement
                             </p>
                         </div>
-                    </div>
+                    </motion.div>
                 </div>
             </section>
 
@@ -198,10 +211,10 @@ const Excellence = () => {
                         </motion.div>
                     </div>
                 </div>
-            </section>
+            </section >
 
             {/* 2. Why Work With Us Section */}
-            <section style={styles.themedSection}>
+            < section style={styles.themedSection} >
                 <div style={styles.overlay} />
                 <div style={{ position: 'relative', zIndex: 10, maxWidth: '900px', margin: '0 auto', textAlign: 'center' }}>
                     <motion.h2
@@ -234,8 +247,8 @@ const Excellence = () => {
                         At NIRA Industries, our people are our greatest strength. We foster a culture of innovation, continuous improvement, and teamwork, where employees are encouraged to learn and grow. We offer opportunities to work on advanced manufacturing projects in a supportive environment that values integrity, skill development, and long-term career growth.
                     </motion.p>
                 </div>
-            </section>
-        </div>
+            </section >
+        </div >
     );
 };
 
