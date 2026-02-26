@@ -30,6 +30,12 @@ const ContactContent = () => {
         });
     };
 
+    useEffect(() => {
+        if (!import.meta.env.VITE_RECAPTCHA_SITE_KEY) {
+            console.error('CRITICAL: VITE_RECAPTCHA_SITE_KEY is missing from environment variables.');
+        }
+    }, []);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -50,7 +56,12 @@ const ContactContent = () => {
         try {
             // 1. Generate reCAPTCHA Token
             if (!executeRecaptcha) {
-                throw new Error('reCAPTCHA security service not yet available. Please try again.');
+                // Check if we can wait a bit or if it's a configuration issue
+                const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
+                if (!siteKey) {
+                    throw new Error('reCAPTCHA configuration missing (Site Key). Please check your .env file.');
+                }
+                throw new Error('reCAPTCHA security service is still loading. Please wait a few seconds and try again.');
             }
             const recaptchaToken = await executeRecaptcha('contact_form_submit');
 
