@@ -5,6 +5,7 @@ import Footer from './components/Footer';
 import Home from './pages/Home';
 import Products from './pages/Products';
 import Contact from './pages/Contact';
+import NotFound from './pages/NotFound';
 
 // About Us Pages
 import Company from './pages/about/Company';
@@ -54,6 +55,17 @@ const ScrollToTop = () => {
   return null;
 };
 
+// Public Layout for non-admin and non-404 pages
+const PublicLayout = ({ children }) => {
+  return (
+    <>
+      <Navbar />
+      <main>{children}</main>
+      <Footer />
+    </>
+  );
+};
+
 // Main Content component to handle conditional layout rendering
 const AppContent = () => {
   const location = useLocation();
@@ -63,49 +75,49 @@ const AppContent = () => {
     <>
       <ScrollToTop />
       <div className="app-layout">
-        {!isAdminPath && <Navbar />}
-        <main>
-          <Routes>
-            <Route path="/" element={<Home />} />
+        <Routes>
+          {/* Public Routes with Layout */}
+          <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
 
-            {/* About Us Submenu */}
-            <Route path="/about/company" element={<Company />} />
-            <Route path="/about/clients" element={<Clients />} />
-            <Route path="/about/excellence" element={<Excellence />} />
-            <Route path="/about/locations" element={<Contact />} /> {/* Redirecting locations to contact/map for now */}
-            <Route path="/about/certifications" element={<Certifications />} />
-            <Route path="/career" element={<Career />} />
-            <Route path="/career/:jobId" element={<JobDetail />} />
+          {/* About Us Submenu */}
+          <Route path="/about/company" element={<PublicLayout><Company /></PublicLayout>} />
+          <Route path="/about/clients" element={<PublicLayout><Clients /></PublicLayout>} />
+          <Route path="/about/excellence" element={<PublicLayout><Excellence /></PublicLayout>} />
+          <Route path="/about/locations" element={<PublicLayout><Contact /></PublicLayout>} />
+          <Route path="/about/certifications" element={<PublicLayout><Certifications /></PublicLayout>} />
+          <Route path="/careers" element={<PublicLayout><Career /></PublicLayout>} />
+          <Route path="/careers/:jobId" element={<PublicLayout><JobDetail /></PublicLayout>} />
 
-            {/* Segments Submenu */}
-            <Route path="/segments/automotive" element={<Automotive />} />
-            <Route path="/segments/agriculture" element={<Agriculture />} />
-            <Route path="/segments/commercial-vehicles" element={<CommercialVehicles />} />
-            <Route path="/segments/construction" element={<Construction />} />
-            <Route path="/segments/material-handling" element={<MaterialHandling />} />
-            <Route path="/segments/defence" element={<Defence />} />
+          {/* Segments Submenu */}
+          <Route path="/segments/automotive" element={<PublicLayout><Automotive /></PublicLayout>} />
+          <Route path="/segments/agriculture" element={<PublicLayout><Agriculture /></PublicLayout>} />
+          <Route path="/segments/commercial-vehicles" element={<PublicLayout><CommercialVehicles /></PublicLayout>} />
+          <Route path="/segments/construction" element={<PublicLayout><Construction /></PublicLayout>} />
+          <Route path="/segments/material-handling" element={<PublicLayout><MaterialHandling /></PublicLayout>} />
+          <Route path="/segments/defence" element={<PublicLayout><Defence /></PublicLayout>} />
 
-            {/* Technology Submenu */}
-            <Route path="/technology/infrastructure" element={<Infrastructure />} />
+          {/* Technology Submenu */}
+          <Route path="/technology/infrastructure" element={<PublicLayout><Infrastructure /></PublicLayout>} />
 
-            {/* Admin Dashboard (Hidden/Protected) */}
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<AdminProducts />} />
-              <Route path="products" element={<AdminProducts />} />
-              <Route path="machines" element={<AdminMachines />} />
-              <Route path="careers" element={<AdminCareers />} />
-              <Route path="clients" element={<AdminClients />} />
-            </Route>
+          {/* Admin Dashboard (Hidden/Protected) */}
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminProducts />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="machines" element={<AdminMachines />} />
+            <Route path="careers" element={<AdminCareers />} />
+            <Route path="clients" element={<AdminClients />} />
+          </Route>
 
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/products" element={<Products />} />
+          <Route path="/contact" element={<PublicLayout><Contact /></PublicLayout>} />
+          <Route path="/products" element={<PublicLayout><Products /></PublicLayout>} />
 
-            {/* Fallback for old routes */}
-            <Route path="/about" element={<Company />} />
-          </Routes>
-        </main>
-        {!isAdminPath && <Footer />}
+          {/* Fallback for old routes */}
+          <Route path="/about" element={<PublicLayout><Company /></PublicLayout>} />
+
+          {/* Catch-all 404 Route (No Layout) */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </div>
     </>
   );

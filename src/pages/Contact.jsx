@@ -31,6 +31,7 @@ const ContactContent = () => {
     };
 
     useEffect(() => {
+        console.log('DEBUG: reCAPTCHA Key is:', import.meta.env.VITE_RECAPTCHA_SITE_KEY);
         if (!import.meta.env.VITE_RECAPTCHA_SITE_KEY) {
             console.error('CRITICAL: VITE_RECAPTCHA_SITE_KEY is missing from environment variables.');
         }

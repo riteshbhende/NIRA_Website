@@ -1,47 +1,122 @@
-import React, { useState } from 'react';
-import { Plus, Edit2, Trash2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Plus, Edit2, Trash2, Loader2, Image as ImageIcon } from 'lucide-react';
+import {
+    collection,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    doc,
+    onSnapshot
+} from 'firebase/firestore';
+import {
+    ref,
+    uploadBytes,
+    getDownloadURL
+} from 'firebase/storage';
+import { db, storage } from '../../config/firebase';
 
 const AdminProducts = () => {
-    // Mock data for initial display
-    const [products, setProducts] = useState([
-        { id: 1, name: 'CNC Wire Bending Assembly', description: 'Precision 3D wire formed assembly for automotive seating systems.', image: '/images/Products/CNC_road_assembly.jpg.jpeg' },
-        { id: 2, name: 'Industrial Wire Form A', description: 'High-durability metal wires for industrial applications.', image: '/images/Products/CNC_wires.png' },
-        { id: 3, name: 'Custom Bent Component', description: 'Bespoke tube and wire bending for specialized machinery.', image: '/images/Products/Custom_bent.jpg.jpeg' },
-        { id: 4, name: 'Foam Wire Frame', description: 'Mission-critical wire frame for automotive foam molding.', image: '/images/Products/foam_wire_final.jpg.jpeg' },
-        { id: 5, name: 'Zigzag Spring Component', description: 'Precision zigzag spring for seating and comfort systems.', image: '/images/Products/product-zigzag.jpg.jpeg' },
-        { id: 6, name: 'Sheet Metal Stamping Part', description: 'Heavy-duty sheet metal stamped component for industrial systems.', image: '/images/Products/stamping.png' },
-    ]);
-
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingProduct, setEditingProduct] = useState(null);
-    const [formData, setFormData] = useState({ name: '', description: '' });
+    const [imageFile, setImageFile] = useState(null);
+    const [formData, setFormData] = useState({
+        name: '',
+        description: '',
+        youtube_url: '',
+        category: ''
+    });
 
-    const handleDelete = (id) => {
-        if (window.confirm('Are you sure you want to delete this product? This action cannot be undone.')) {
-            setProducts(products.filter(p => p.id !== id));
+    useEffect(() => {
+        const unsubscribe = onSnapshot(collection(db, 'products'), (snapshot) => {
+            const productsList = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+            setProducts(productsList);
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
+    }, []);
+
+    const handleDelete = async (id) => {
+        if (window.confirm('Are you sure you want to delete this product?')) {
+            try {
+                await deleteDoc(doc(db, 'products', id));
+            } catch (error) {
+                console.error("Error deleting product:", error);
+                alert("Failed to delete product.");
+            }
         }
     };
 
     const handleEdit = (product) => {
         setEditingProduct(product);
-        setFormData({ name: product.name, description: product.description });
+        setFormData({
+            name: product.name,
+            description: product.description,
+            youtube_url: product.youtube_url || '',
+            category: product.category || ''
+        });
+        setImageFile(null);
         setIsModalOpen(true);
     };
 
     const handleAdd = () => {
         setEditingProduct(null);
-        setFormData({ name: '', description: '' });
+        setFormData({
+            name: '',
+            description: '',
+            youtube_url: '',
+            category: ''
+        });
+        setImageFile(null);
         setIsModalOpen(true);
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        if (editingProduct) {
-            setProducts(products.map(p => p.id === editingProduct.id ? { ...p, ...formData } : p));
-        } else {
-            setProducts([...products, { ...formData, id: Date.now(), image: 'https://via.placeholder.com/150' }]);
+    const handleImageChange = (e) => {
+        if (e.target.files[0]) {
+            setImageFile(e.target.files[0]);
         }
-        setIsModalOpen(false);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setSubmitting(true);
+
+        try {
+            let image_url = editingProduct?.image_url || '';
+
+            if (imageFile) {
+                const storageRef = ref(storage, `products/${Date.now()}_${imageFile.name}`);
+                const uploadResult = await uploadBytes(storageRef, imageFile);
+                image_url = await getDownloadURL(uploadResult.ref);
+            }
+
+            const productData = {
+                ...formData,
+                image_url: image_url,
+                updatedAt: new Date()
+            };
+
+            if (editingProduct) {
+                await updateDoc(doc(db, 'products', editingProduct.id), productData);
+            } else {
+                await addDoc(collection(db, 'products'), {
+                    ...productData,
+                    createdAt: new Date()
+                });
+            }
+            setIsModalOpen(false);
+        } catch (error) {
+            console.error("Error saving product:", error);
+            alert("Failed to save product.");
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -81,11 +156,30 @@ const AdminProducts = () => {
                         </tr>
                     </thead>
                     <tbody style={{ color: '#444' }}>
-                        {products.map((product) => (
+                        {loading ? (
+                            <tr>
+                                <td colSpan="4" style={{ padding: '3rem', textAlign: 'center' }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
+                                        <Loader2 className="animate-spin" size={32} />
+                                        <p>Loading products...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        ) : products.length === 0 ? (
+                            <tr>
+                                <td colSpan="4" style={{ padding: '3rem', textAlign: 'center' }}>
+                                    No products found. Click "Add Product" to create one.
+                                </td>
+                            </tr>
+                        ) : products.map((product) => (
                             <tr key={product.id} style={{ borderBottom: '1px solid #eee' }}>
                                 <td style={{ padding: '1.5rem 2rem' }}>
-                                    <div style={{ width: '60px', height: '60px', backgroundColor: '#f9f9f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                        <img src={product.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                                    <div style={{ width: '60px', height: '60px', backgroundColor: '#f9f9f9', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                                        {product.image_url ? (
+                                            <img src={product.image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                        ) : (
+                                            <ImageIcon size={24} style={{ opacity: 0.3 }} />
+                                        )}
                                     </div>
                                 </td>
                                 <td style={{ padding: '1.5rem 2rem', fontWeight: '700', fontSize: '0.9rem', color: '#111' }}>{product.name}</td>
@@ -117,7 +211,16 @@ const AdminProducts = () => {
                     justifyContent: 'center',
                     zIndex: 1000
                 }}>
-                    <div style={{ backgroundColor: '#fff', padding: '3rem', width: '100%', maxWidth: '500px', boxShadow: '0 25px 50px rgba(0,0,0,0.2)' }}>
+                    <div style={{
+                        backgroundColor: '#fff',
+                        padding: '2rem',
+                        width: '100%',
+                        maxWidth: '500px',
+                        maxHeight: '90vh',
+                        overflowY: 'auto',
+                        boxShadow: '0 25px 50px rgba(0,0,0,0.2)',
+                        borderRadius: '8px'
+                    }}>
                         <h2 style={{ fontSize: '1.25rem', fontWeight: '800', marginBottom: '2rem', textTransform: 'uppercase', letterSpacing: '1px' }}>
                             {editingProduct ? 'Edit Product' : 'Add New Product'}
                         </h2>
@@ -142,21 +245,69 @@ const AdminProducts = () => {
                                     style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', outline: 'none', resize: 'none' }}
                                 />
                             </div>
+                            <div style={{ marginBottom: '1.5rem' }}>
+                                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', textTransform: 'uppercase' }}>Category</label>
+                                <input
+                                    type="text"
+                                    value={formData.category}
+                                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                                    required
+                                    placeholder="e.g. Automotive, Industrial"
+                                    style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', outline: 'none' }}
+                                />
+                            </div>
+                            <div style={{ marginBottom: '1.5rem' }}>
+                                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', textTransform: 'uppercase' }}>YouTube Video Link (Optional)</label>
+                                <input
+                                    type="text"
+                                    value={formData.youtube_url}
+                                    placeholder="https://www.youtube.com/watch?v=..."
+                                    onChange={(e) => setFormData({ ...formData, youtube_url: e.target.value })}
+                                    style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', outline: 'none' }}
+                                />
+                            </div>
                             <div style={{ marginBottom: '2rem' }}>
                                 <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '700', marginBottom: '0.5rem', textTransform: 'uppercase' }}>Image Upload</label>
-                                <input type="file" style={{ fontSize: '0.85rem' }} />
+                                <input
+                                    type="file"
+                                    onChange={handleImageChange}
+                                    accept="image/*"
+                                    style={{ fontSize: '0.85rem' }}
+                                />
+                                {editingProduct && !imageFile && (
+                                    <p style={{ fontSize: '0.7rem', color: '#666', marginTop: '0.5rem' }}>Leave empty to keep current image</p>
+                                )}
                                 <p style={{ fontSize: '0.7rem', color: '#888', marginTop: '0.5rem' }}>Accepted formats: JPG, PNG, AVIF (Max 2MB)</p>
                             </div>
                             <div style={{ display: 'flex', gap: '1rem' }}>
                                 <button
                                     type="submit"
-                                    style={{ flex: 1, backgroundColor: '#FFC03D', color: '#000', padding: '1rem', border: 'none', fontWeight: '700', cursor: 'pointer' }}
+                                    disabled={submitting}
+                                    style={{
+                                        flex: 1,
+                                        backgroundColor: '#FFC03D',
+                                        color: '#000',
+                                        padding: '1rem',
+                                        border: 'none',
+                                        fontWeight: '700',
+                                        cursor: submitting ? 'not-allowed' : 'pointer',
+                                        opacity: submitting ? 0.7 : 1,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: '0.5rem'
+                                    }}
                                 >
-                                    SAVE PRODUCT
+                                    {submitting ? (
+                                        <><Loader2 className="animate-spin" size={18} /> SAVING...</>
+                                    ) : (
+                                        'SAVE PRODUCT'
+                                    )}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setIsModalOpen(false)}
+                                    disabled={submitting}
                                     style={{ flex: 1, backgroundColor: '#eee', color: '#333', padding: '1rem', border: 'none', fontWeight: '700', cursor: 'pointer' }}
                                 >
                                     CANCEL

@@ -438,3 +438,10 @@ textarea.form-input {
 .light-style {
   font-weight: 200;
 }
+
+/* Hide reCAPTCHA Badge */
+.grecaptcha-badge {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}

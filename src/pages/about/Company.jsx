@@ -275,6 +275,7 @@ const Company = () => {
                     {leaders.map((leader, index) => (
                         <div
                             key={leader.name}
+                            className="leadership-row"
                             style={{
                                 display: 'flex',
                                 flexDirection: leader.reverse ? 'row-reverse' : 'row',
@@ -286,7 +287,7 @@ const Company = () => {
                                 justifyContent: 'center'
                             }}
                         >
-                            <div style={{
+                            <div className="leader-image-container" style={{
                                 width: '19rem',
                                 height: '27rem',
                                 flexShrink: 0,
@@ -295,7 +296,7 @@ const Company = () => {
                                 boxShadow: '0 20px 50px rgba(0,0,0,0.1)',
                                 position: 'relative'
                             }}>
-                                <div style={{
+                                <div className="leader-image-bg" style={{
                                     position: 'absolute',
                                     inset: 0,
                                     backgroundImage: `url(${leader.image})`,
@@ -340,44 +341,64 @@ const Company = () => {
             </section>
 
             {/* 4 & 5. Our Vision & Mission */}
-            <section style={{ padding: '6rem 1.5rem', background: '#f5f5f5' }}>
-                <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
+            <section style={{ padding: '4rem 1.5rem', background: '#f5f5f5' }}>
+                <div className="vision-mission-container" style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
                     {/* Vision */}
                     <motion.div
+                        className="vision-mission-card"
                         initial={{ opacity: 0, x: -50 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
-                        whileHover={{ y: -10, scale: 1.02, boxShadow: '0 30px 60px rgba(0,0,0,0.12)' }}
+                        whileHover={{ y: -10, scale: 1.02, boxShadow: '0 30px 60px rgba(0,0,0,0.12)', borderColor: 'var(--primary-color)' }}
                         transition={{ duration: 0.8 }}
-                        style={{ flex: '1', minWidth: '300px', textAlign: 'center', padding: '4rem 2rem', backgroundColor: '#fff', borderRadius: '12px', boxShadow: '0 20px 40px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '1px solid #eee', cursor: 'default' }}
+                        style={{ flex: '1', minWidth: '300px', textAlign: 'center', padding: '3rem 2rem', backgroundColor: '#fff', borderRadius: '12px', boxShadow: '0 15px 35px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '1px solid #eee', cursor: 'default' }}
                     >
-                        <div style={{ color: 'var(--primary-dark)', marginBottom: '1.5rem' }}>
-                            <Eye size={48} />
+                        <div style={{ color: 'var(--primary-dark)', marginBottom: '1.2rem' }}>
+                            <Eye size={40} />
                         </div>
-                        <h2 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '1.5rem', letterSpacing: '4px', color: '#111' }}>OUR VISION</h2>
-                        <p style={{ fontSize: '1.1rem', color: '#444', lineHeight: '1.8', fontWeight: '400' }}>
+                        <h2 style={{ fontSize: '2rem', fontWeight: '800', marginBottom: '1.2rem', letterSpacing: '4px', color: '#111' }}>
+                            OUR <span style={{ color: 'var(--primary-color)' }}>VISION</span>
+                        </h2>
+                        <p style={{ fontSize: '1rem', color: '#555', lineHeight: '1.8', fontWeight: '400' }}>
                             To be a trusted leader in precision manufacturing, driven by quality, innovation, continuous improvement, and sustainable growth.
                         </p>
                     </motion.div>
 
                     {/* Mission */}
                     <motion.div
+                        className="vision-mission-card"
                         initial={{ opacity: 0, x: 50 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
-                        whileHover={{ y: -10, scale: 1.02, boxShadow: '0 30px 60px rgba(0,0,0,0.15)' }}
+                        whileHover={{ y: -10, scale: 1.02, boxShadow: '0 30px 60px rgba(0,0,0,0.1)', border: '1px solid var(--primary-color)' }}
                         transition={{ duration: 0.8 }}
-                        style={{ flex: '1', minWidth: '300px', textAlign: 'center', padding: '4rem 2rem', backgroundColor: 'var(--primary-color)', color: '#000', borderRadius: '12px', boxShadow: '0 20px 40px rgba(0,0,0,0.1)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'default' }}
+                        style={{
+                            flex: '1',
+                            minWidth: '300px',
+                            textAlign: 'center',
+                            padding: '3rem 2rem',
+                            backgroundColor: '#f4f5f7',
+                            color: '#444',
+                            borderRadius: '12px',
+                            boxShadow: '0 15px 35px rgba(0,0,0,0.05)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'default',
+                        }}
                     >
-                        <div style={{ marginBottom: '1.5rem' }}>
+                        <div style={{ marginBottom: '1.2rem' }}>
                             <img
                                 src="/images/Logo/target.png"
                                 alt="Mission Target"
-                                style={{ width: '64px', height: '64px', objectFit: 'contain' }}
+                                style={{ width: '48px', height: '48px', objectFit: 'contain' }}
                             />
                         </div>
-                        <h2 style={{ fontSize: '2.5rem', fontWeight: '800', marginBottom: '1.5rem', letterSpacing: '4px', color: '#000' }}>OUR MISSION</h2>
-                        <p style={{ fontSize: '1.1rem', color: '#111', lineHeight: '1.8', fontWeight: '500' }}>
+                        <h2 style={{ fontSize: '2rem', fontWeight: '800', marginBottom: '1.2rem', letterSpacing: '4px', color: '#111' }}>
+                            OUR <span style={{ color: 'var(--primary-color)' }}>MISSION</span>
+                        </h2>
+                        <p style={{ fontSize: '1rem', color: '#555', lineHeight: '1.8', fontWeight: '500' }}>
                             To deliver precision-engineered components through advanced manufacturing and digital integration, ensuring consistent quality, customer satisfaction, and long-term value.
                         </p>
                     </motion.div>
@@ -397,6 +418,7 @@ const Company = () => {
                     {values.map((v) => (
                         <motion.div
                             key={v.number}
+                            className="value-card"
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             whileHover={{ y: -10, backgroundColor: '#ffffff', boxShadow: '0 20px 40px rgba(0,0,0,0.08)', borderColor: 'var(--primary-color)' }}
@@ -433,6 +455,7 @@ const Company = () => {
                     </h2>
                     <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '3rem' }}>
                         <motion.div
+                            className="policy-card"
                             whileHover={{ y: -10, boxShadow: '0 20px 40px rgba(0,0,0,0.1)', borderColor: 'var(--primary-color)' }}
                             style={{ backgroundColor: '#fff', padding: '2.5rem', borderRadius: '8px', border: '1px solid transparent', boxShadow: '0 10px 20px rgba(0,0,0,0.02)', transition: 'all 0.3s ease' }}
                         >
@@ -445,6 +468,7 @@ const Company = () => {
                             </p>
                         </motion.div>
                         <motion.div
+                            className="policy-card"
                             whileHover={{ y: -10, boxShadow: '0 20px 40px rgba(0,0,0,0.1)', borderColor: 'var(--primary-color)' }}
                             style={{ backgroundColor: '#fff', padding: '2.5rem', borderRadius: '8px', border: '1px solid transparent', boxShadow: '0 10px 20px rgba(0,0,0,0.02)', transition: 'all 0.3s ease' }}
                         >
@@ -476,10 +500,10 @@ const Company = () => {
 
                 <div className="container" style={{ position: 'relative', zIndex: 10 }}>
                     <motion.div
+                        className="join-team-box"
                         initial={{ opacity: 0, y: 30 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="mobile-overlap-reset"
                         style={{
                             backgroundColor: '#fff',
                             padding: '4rem 5rem 4rem 6rem',
@@ -540,11 +564,11 @@ const Company = () => {
 
                         <p style={{ color: '#555', fontSize: '1.25rem', margin: '2rem 0 2.5rem', lineHeight: '1.6', fontWeight: '500' }}>
                             View the job openings and be a part of our NIRA family.
-                            Accelerate your career with us.
+                            Accelerate your careers with us.
                         </p>
 
                         <a
-                            href="/career"
+                            href="/careers"
                             style={{
                                 backgroundColor: '#FFB32F',
                                 color: '#fff',
@@ -573,11 +597,52 @@ const Company = () => {
                 </div>
             </section>
             <style>{`
-                @media (max-width: 768px) {
+                @media (max-width: 1024px) {
+                    .section-padding {
+                        padding: 4rem 1.5rem !important;
+                    }
+                    h2 {
+                        font-size: 1.8rem !important;
+                        text-align: center !important;
+                    }
+                    
+                    /* Leadership Section Fix */
+                    .leadership-row {
+                        flex-direction: column !important;
+                        gap: 2rem !important;
+                        padding: 2rem 0 !important;
+                    }
+                    .leader-image-container {
+                        width: 100% !important;
+                        height: 350px !important;
+                        max-width: 300px !important;
+                    }
+                    .leader-image-bg {
+                        background-attachment: scroll !important;
+                        background-position: center top !important;
+                        background-size: cover !important;
+                    }
+                    .mobile-text-center {
+                        text-align: center !important;
+                    }
+                    .mobile-text-center p {
+                        text-align: center !important;
+                    }
+
+                    /* Vision & Mission Cards */
+                    .vision-mission-container {
+                        flex-direction: column !important;
+                    }
+                    .vision-mission-card {
+                        padding: 2.5rem 1.5rem !important;
+                        min-width: 100% !important;
+                    }
+                    
+                    /* Timeline Fixes */
                     .timeline-item {
                         flex-direction: column !important;
                         align-items: flex-start !important;
-                        padding-left: 40px !important;
+                        padding-left: 45px !important;
                         margin-bottom: 3rem !important;
                     }
                     .timeline-node {
@@ -595,7 +660,23 @@ const Company = () => {
                         left: 20px !important;
                         transform: none !important;
                     }
-                    h2 { font-size: 1.8rem !important; }
+
+                    /* Policies & Values */
+                    .policy-card {
+                        padding: 1.5rem !important;
+                    }
+                    .value-card {
+                        padding: 2rem 1.5rem !important;
+                    }
+                    
+                    /* CTA Box */
+                    .join-team-box {
+                        padding: 3rem 1.5rem !important;
+                        width: 90% !important;
+                    }
+                    .join-team-box h2 {
+                        font-size: 2.2rem !important;
+                    }
                 }
             `}</style>
         </div>

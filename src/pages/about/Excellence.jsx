@@ -61,6 +61,7 @@ const Excellence = () => {
 
                     {/* Excellence Diagram (The "House") */}
                     <motion.div
+                        className="excellence-house"
                         initial={{ opacity: 0, scale: 0.95 }}
                         whileInView={{ opacity: 1, scale: 1 }}
                         viewport={{ once: true }}
@@ -137,9 +138,9 @@ const Excellence = () => {
                         DISCOVER OUR <span style={{ color: 'var(--primary-color)', fontWeight: '700' }}>STRENGTHS</span>
                     </h2>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '4rem 2rem' }}>
+                    <div className="strengths-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '4rem 2rem' }}>
                         {/* 01 Sustainability */}
-                        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+                        <motion.div className="strength-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
                             <div style={{ display: 'flex', gap: '1.5rem' }}>
                                 <span style={{ fontSize: '3rem', fontWeight: '800', color: 'var(--primary-color)', lineHeight: '1' }}>01</span>
                                 <div>
@@ -150,7 +151,7 @@ const Excellence = () => {
                         </motion.div>
 
                         {/* 02 Robust System */}
-                        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}>
+                        <motion.div className="strength-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}>
                             <div style={{ display: 'flex', gap: '1.5rem' }}>
                                 <span style={{ fontSize: '3rem', fontWeight: '800', color: 'var(--primary-color)', lineHeight: '1' }}>02</span>
                                 <div>
@@ -167,7 +168,7 @@ const Excellence = () => {
                         </motion.div>
 
                         {/* 03 Material */}
-                        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>
+                        <motion.div className="strength-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>
                             <div style={{ display: 'flex', gap: '1.5rem' }}>
                                 <span style={{ fontSize: '3rem', fontWeight: '800', color: 'var(--primary-color)', lineHeight: '1' }}>03</span>
                                 <div>
@@ -182,7 +183,7 @@ const Excellence = () => {
                         </motion.div>
 
                         {/* 04 Tool Room */}
-                        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 }}>
+                        <motion.div className="strength-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 }}>
                             <div style={{ display: 'flex', gap: '1.5rem' }}>
                                 <span style={{ fontSize: '3rem', fontWeight: '800', color: 'var(--primary-color)', lineHeight: '1' }}>04</span>
                                 <div>
@@ -197,7 +198,7 @@ const Excellence = () => {
                         </motion.div>
 
                         {/* 05 Development Center */}
-                        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.4 }}>
+                        <motion.div className="strength-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.4 }}>
                             <div style={{ display: 'flex', gap: '1.5rem' }}>
                                 <span style={{ fontSize: '3rem', fontWeight: '800', color: 'var(--primary-color)', lineHeight: '1' }}>05</span>
                                 <div>
@@ -214,13 +215,14 @@ const Excellence = () => {
             </section >
 
             {/* 2. Why Work With Us Section */}
-            < section style={styles.themedSection} >
+            <section className="themedSection themed-bg" style={styles.themedSection}>
                 <div style={styles.overlay} />
                 <div style={{ position: 'relative', zIndex: 10, maxWidth: '900px', margin: '0 auto', textAlign: 'center' }}>
                     <motion.h2
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
+                        className="mobile-h2"
                         style={{
                             fontSize: '3rem',
                             fontWeight: '300',
@@ -237,6 +239,7 @@ const Excellence = () => {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ delay: 0.1 }}
+                        className="mobile-p"
                         style={{
                             fontSize: '1.2rem',
                             color: '#333',
@@ -244,11 +247,62 @@ const Excellence = () => {
                             fontWeight: '400'
                         }}
                     >
-                        At NIRA Industries, our people are our greatest strength. We foster a culture of innovation, continuous improvement, and teamwork, where employees are encouraged to learn and grow. We offer opportunities to work on advanced manufacturing projects in a supportive environment that values integrity, skill development, and long-term career growth.
+                        At NIRA Industries, our people are our greatest strength. We foster a culture of innovation, continuous improvement, and teamwork, where employees are encouraged to learn and grow. We offer opportunities to work on advanced manufacturing projects in a supportive environment that values integrity, skill development, and long-term careers growth.
                     </motion.p>
                 </div>
-            </section >
-        </div >
+            </section>
+            <style>{`
+                @media (max-width: 1024px) {
+                    section {
+                        padding: 4rem 1.5rem !important;
+                    }
+                    .mobile-h2 {
+                        font-size: 1.8rem !important;
+                        text-align: center !important;
+                    }
+                    .mobile-p {
+                        font-size: 1rem !important;
+                    }
+                    
+                    /* Excellence House Resizing */
+                    .excellence-house {
+                        transform: scale(0.65) !important;
+                        transform-origin: center top !important;
+                        margin-bottom: -100px !important;
+                    }
+                    @media (max-width: 480px) {
+                        .excellence-house {
+                            transform: scale(0.45) !important;
+                            margin-bottom: -180px !important;
+                        }
+                    }
+
+                    /* Strengths Section */
+                    .strengths-grid {
+                        grid-template-columns: 1fr !important;
+                        gap: 2.5rem !important;
+                    }
+                    .strength-card {
+                        text-align: center !important;
+                    }
+                    .strength-card > div {
+                        flex-direction: column !important;
+                        align-items: center !important;
+                        gap: 1rem !important;
+                    }
+                    .strength-card h3 {
+                        font-size: 1.4rem !important;
+                        margin-bottom: 1rem !important;
+                    }
+                    
+                    /* Themed Background */
+                    .themed-bg {
+                        background-attachment: scroll !important;
+                        padding: 6rem 1.5rem !important;
+                    }
+                }
+            `}</style>
+        </div>
     );
 };
 

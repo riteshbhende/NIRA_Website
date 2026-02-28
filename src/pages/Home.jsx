@@ -1069,29 +1069,81 @@ const Home = () => {
                     from { transform: rotate(0deg); }
                     to { transform: rotate(360deg); }
                 }
+
                 @media (max-width: 1024px) {
-                    .hero-btns { flex-direction: column !important; align-items: center; }
+                    .section {
+                        padding: 4rem 0 !important;
+                    }
+                    .hero-btns { 
+                        flex-direction: column !important; 
+                        align-items: center; 
+                        gap: 1rem !important;
+                    }
                     .hero-btn-primary, .hero-btn-outline { 
                         width: 100% !important; 
-                        padding: 0.8rem 1.5rem !important; 
+                        padding: 1rem 1.5rem !important; 
                         font-size: 0.95rem !important; 
                         justify-content: center;
+                        border-radius: 50px !important;
+                    }
+                    h1 {
+                        font-size: 2.2rem !important;
+                        font-weight: 700 !important;
+                        line-height: 1.2 !important;
+                        margin-bottom: 1.5rem !important;
+                    }
+                    h2 {
+                        font-size: 1.8rem !important;
+                        font-weight: 800 !important;
+                        text-align: center !important;
                     }
                     .mobile-hide { display: none !important; }
                     .mobile-overlap-reset { 
                         margin-left: 0 !important; 
                         margin-right: 0 !important; 
-                        padding: 2rem 1.5rem !important;
-                        background: transparent !important;
-                        box-shadow: none !important;
-                        border: none !important;
+                        padding: 3rem 1.5rem !important;
+                        background: white !important;
+                        box-shadow: 0 10px 30px rgba(0,0,0,0.05) !important;
+                        border: 1px solid #f0f0f0 !important;
+                        border-radius: 12px !important;
+                        flex-direction: column !important;
+                        text-align: center !important;
+                        align-items: center !important;
                     }
                     .mobile-order-first { order: -1 !important; }
                     .mobile-text-center { text-align: center !important; }
-                    .green-para { display: none !important; }
-                    .desktop-gray-box { background: transparent !important; box-shadow: none !important; }
-                    .desktop-white-section { background: transparent !important; }
-                    .desktop-white-card { background: transparent !important; box-shadow: none !important; }
+                    .green-para { 
+                        display: block !important; 
+                        font-size: 1rem !important;
+                        line-height: 1.6 !important;
+                        text-align: center !important;
+                        margin-bottom: 2rem !important;
+                        font-weight: 300 !important;
+                    }
+                    
+                    /* Background Image Adjustments */
+                    .section-dark {
+                        background-attachment: scroll !important;
+                        background-position: center !important;
+                    }
+
+                    /* Card refinements */
+                    .card {
+                        padding: 1.5rem !important;
+                    }
+                    .card h4 {
+                        font-size: 1.1rem !important;
+                        font-weight: 700 !important;
+                    }
+                    .card p {
+                        font-size: 0.85rem !important;
+                        font-weight: 400 !important;
+                    }
+                    
+                    /* Grid gap fix */
+                    .grid-4, .grid-3 {
+                        gap: 1.5rem !important;
+                    }
                 }
 
                 @media (min-width: 1025px) {

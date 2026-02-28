@@ -57,7 +57,7 @@ const CareerContent = () => {
     }, []);
 
     const handleViewDetails = (jobId) => {
-        navigate(`/career/${jobId}`);
+        navigate(`/careers/${jobId}`);
     };
 
     const handleApplyClick = (job) => {
@@ -120,7 +120,7 @@ const CareerContent = () => {
                     name: appData.name,
                     email: appData.email,
                     subject: `Job Application: ${selectedJob?.title || 'General Role'}`,
-                    message: `A new job application has been submitted through the NIRA Career Portal.\n\n` +
+                    message: `A new job application has been submitted through the NIRA Careers Portal.\n\n` +
                         `APPLICANT DETAILS:\n` +
                         `------------------\n` +
                         `Name: ${appData.name}\n` +
@@ -167,7 +167,7 @@ const CareerContent = () => {
     return (
         <div className="page-wrapper">
             <PageHero
-                path={['Home', 'About Us', 'Career']}
+                path={['Home', 'About Us', 'Careers']}
                 backgroundImage="/images/hero/Career.avif"
                 backgroundPosition="center 60%"
             />
@@ -185,7 +185,7 @@ const CareerContent = () => {
                     <h2 style={{ color: 'black', marginBottom: '1.5rem' }}>Why Work With Us?</h2>
                     <p style={{ fontSize: '1.1rem', color: 'var(--text-dark)', lineHeight: '1.8' }}>
                         At Nira Industries, we believe that our people are our greatest asset. We foster a culture of innovation,
-                        continuous learning, and excellence. Whether you are an experienced professional or starting your career,
+                        continuous learning, and excellence. Whether you are an experienced professional or starting your careers,
                         we provide opportunities to work on challenging projects and grow with us.
                     </p>
                 </motion.div>
@@ -220,13 +220,13 @@ const CareerContent = () => {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.8 }}
-                        style={{ textAlign: 'center', marginBottom: '3rem' }}
+                        style={{ textAlign: 'center', marginBottom: '3.5rem' }}
                     >
-                        <h2 style={{ color: 'var(--primary-dark)' }}>Current Openings</h2>
-                        <p style={{ color: '#666' }}>Join our team of experts and shape the future of industrial excellence.</p>
+                        <h2 style={{ color: 'var(--primary-color)', fontSize: '2rem', fontWeight: '800' }}>Current Openings</h2>
+                        <p style={{ color: '#666', marginTop: '0.5rem', fontSize: '0.9rem' }}>Join our team of experts and shape the future of industrial excellence.</p>
                     </motion.div>
 
-                    <div className="grid grid-2">
+                    <div className="grid grid-2" style={{ gap: '2.5rem' }}>
                         {loading ? (
                             <div style={{ gridColumn: 'span 2', textAlign: 'center', padding: '3rem' }}>
                                 <div className="loader">Loading positions...</div>
@@ -246,62 +246,113 @@ const CareerContent = () => {
                                     viewport={{ once: true }}
                                     whileHover={{
                                         y: -5,
-                                        borderColor: 'var(--primary-color)',
-                                        boxShadow: '0 15px 40px rgba(0,0,0,0.08)'
+                                        boxShadow: '0 20px 40px rgba(0,0,0,0.08)',
+                                        borderColor: 'var(--primary-color)'
                                     }}
                                     transition={{ duration: 0.3 }}
                                     style={{
                                         background: 'white',
-                                        padding: '1.5rem',
-                                        borderRadius: '10px',
-                                        boxShadow: '0 10px 30px rgba(0,0,0,0.05)',
-                                        border: '1px solid #eee',
-                                        borderTop: '3px solid transparent',
-                                        borderLeft: '4px solid var(--primary-color)',
+                                        padding: '2rem',
+                                        borderRadius: '16px',
+                                        boxShadow: '0 10px 30px rgba(0,0,0,0.03)',
+                                        border: '1px solid #f0f0f0',
+                                        borderLeft: '5px solid var(--primary-color)',
                                         display: 'flex',
                                         flexDirection: 'column',
-                                        transition: 'border-color 0.3s ease'
+                                        transition: 'all 0.3s ease',
+                                        height: '100%'
                                     }}
                                 >
-                                    <h3 style={{ color: 'black', marginBottom: '0.5rem', fontSize: '1.2rem' }}>{job.title}</h3>
-                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem', color: '#666', fontSize: '0.8rem' }}>
-                                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><MapPin size={14} color="var(--primary-color)" /> {job.location}</span>
-                                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><Briefcase size={14} color="var(--primary-color)" /> {job.employmentType || job.type}</span>
-                                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><Users size={14} color="var(--primary-color)" /> {job.department}</span>
-                                        {job.salaryRange && (
-                                            <span style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><IndianRupee size={14} color="var(--primary-color)" /> {job.salaryRange}</span>
-                                        )}
+                                    <h3 style={{
+                                        color: 'black',
+                                        marginBottom: '0.75rem',
+                                        fontSize: '1.3rem',
+                                        fontWeight: '800',
+                                        lineHeight: '1.3',
+                                        fontFamily: "'Montserrat', sans-serif"
+                                    }}>
+                                        {job.title}
+                                    </h3>
+
+                                    <div style={{
+                                        display: 'flex',
+                                        flexWrap: 'wrap',
+                                        gap: '0.85rem',
+                                        marginBottom: '1.25rem',
+                                        color: '#777',
+                                        fontSize: '0.75rem',
+                                        fontWeight: '600'
+                                    }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                                            <MapPin size={14} color="var(--primary-color)" style={{ opacity: 0.7 }} />
+                                            <span>{job.location}</span>
+                                        </div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                                            <Briefcase size={14} color="var(--primary-color)" style={{ opacity: 0.7 }} />
+                                            <span>{job.employmentType || job.type}</span>
+                                        </div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                                            <Users size={14} color="var(--primary-color)" style={{ opacity: 0.7 }} />
+                                            <span>{job.department || 'Engineering'}</span>
+                                        </div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                                            <IndianRupee size={14} color="var(--primary-color)" style={{ opacity: 0.7 }} />
+                                            <span>{job.salaryRange || 'Competitive'}</span>
+                                        </div>
                                     </div>
 
-                                    <p style={{ marginBottom: '1rem', color: 'var(--text-dark)', lineHeight: '1.5', fontSize: '0.85rem' }}>
-                                        {job.description.length > 100 ? `${job.description.substring(0, 100)}...` : job.description}
+                                    <p style={{
+                                        marginBottom: '2rem',
+                                        color: '#666',
+                                        lineHeight: '1.6',
+                                        fontSize: '0.85rem',
+                                        flex: 1,
+                                        opacity: 0.9
+                                    }}>
+                                        {job.description.length > 140 ? `${job.description.substring(0, 140)}...` : job.description}
                                     </p>
 
-                                    <div style={{ marginTop: 'auto', display: 'flex', gap: '0.75rem', paddingTop: '1rem', borderTop: '1px solid #f5f5f5' }}>
+                                    <div style={{ display: 'flex', gap: '0.75rem', marginTop: 'auto' }}>
                                         <button
                                             onClick={() => handleViewDetails(job.id)}
-                                            className="btn btn-outline"
                                             style={{
-                                                fontSize: '0.8rem',
-                                                padding: '0.6rem 1.2rem',
+                                                flex: 1,
+                                                padding: '0.75rem',
+                                                background: 'white',
+                                                border: '2px solid var(--primary-color)',
+                                                borderRadius: '8px',
+                                                cursor: 'pointer',
                                                 display: 'flex',
                                                 alignItems: 'center',
-                                                gap: '0.4rem',
-                                                borderRadius: '6px'
+                                                justifyContent: 'center',
+                                                gap: '0.5rem',
+                                                color: '#111',
+                                                fontWeight: '800',
+                                                fontSize: '0.8rem',
+                                                transition: 'all 0.2s'
                                             }}
+                                            onMouseEnter={(e) => e.target.style.background = 'rgba(255, 179, 47, 0.05)'}
+                                            onMouseLeave={(e) => e.target.style.background = 'white'}
                                         >
-                                            <Info size={14} /> View Details
+                                            <Info size={16} /> View Details
                                         </button>
                                         <button
                                             onClick={() => handleApplyClick(job)}
-                                            className="btn btn-primary"
                                             style={{
+                                                flex: 1,
+                                                padding: '0.75rem',
+                                                background: 'var(--primary-color)',
+                                                border: 'none',
+                                                borderRadius: '8px',
+                                                cursor: 'pointer',
+                                                color: 'white',
+                                                fontWeight: '900',
                                                 fontSize: '0.8rem',
-                                                padding: '0.6rem 1.2rem',
-                                                color: 'black',
-                                                fontWeight: '700',
-                                                borderRadius: '6px'
+                                                letterSpacing: '0.5px',
+                                                transition: 'all 0.2s'
                                             }}
+                                            onMouseEnter={(e) => e.target.style.transform = 'translateY(-2px)'}
+                                            onMouseLeave={(e) => e.target.style.transform = 'translateY(0)'}
                                         >
                                             Apply Now
                                         </button>

@@ -37,7 +37,7 @@ const JobDetailContent = () => {
                     setJob({ id: docSnap.id, ...docSnap.data() });
                 } else {
                     console.error("No such job!");
-                    navigate('/career');
+                    navigate('/careers');
                 }
             } catch (err) {
                 console.error("Error fetching job:", err);
@@ -135,11 +135,11 @@ const JobDetailContent = () => {
 
     return (
         <div className="page-wrapper" style={{ background: '#f8f9fa' }}>
-            <PageHero path={['Home', 'Career', job.title]} backgroundImage="/images/hero/Career.avif" />
+            <PageHero path={['Home', 'Careers', job.title]} backgroundImage="/images/hero/Career.avif" />
 
             <section className="section" style={{ padding: '2rem 0' }}>
                 <div className="container" style={{ maxWidth: '1000px' }}>
-                    <Link to="/career" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--primary-color)', fontWeight: '600', marginBottom: '1rem', textDecoration: 'none', fontSize: '0.85rem' }}>
+                    <Link to="/careers" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--primary-color)', fontWeight: '600', marginBottom: '1rem', textDecoration: 'none', fontSize: '0.85rem' }}>
                         <ChevronLeft size={16} /> Back
                     </Link>
 
