@@ -41,7 +41,7 @@ const Navbar = () => {
                 { name: 'Agriculture & Turf Care', path: '/segments/agriculture' },
                 { name: 'Commercial Vehicles', path: '/segments/commercial-vehicles' },
                 { name: 'Construction Equipment', path: '/segments/construction' },
-                { name: 'Material Handling', path: '/segments/material-handling' },
+                { name: 'Infrastructure Project', path: '/segments/infrastructure-project' },
                 { name: 'Defence', path: '/segments/defence' },
             ]
         },

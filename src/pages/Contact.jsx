@@ -1,14 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Phone, Mail, MapPin, CheckCircle, AlertCircle } from 'lucide-react';
-import { GoogleReCaptchaProvider, useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import SendButton from '../components/SendButton';
 import FAQ from '../components/FAQ';
 import PageHero from '../components/PageHero';
+import axios from 'axios';
 
-
-const ContactContent = () => {
-    const { executeRecaptcha } = useGoogleReCaptcha();
+const Contact = () => {
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -30,13 +28,6 @@ const ContactContent = () => {
         });
     };
 
-    useEffect(() => {
-        console.log('DEBUG: reCAPTCHA Key is:', import.meta.env.VITE_RECAPTCHA_SITE_KEY);
-        if (!import.meta.env.VITE_RECAPTCHA_SITE_KEY) {
-            console.error('CRITICAL: VITE_RECAPTCHA_SITE_KEY is missing from environment variables.');
-        }
-    }, []);
-
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -48,54 +39,91 @@ const ContactContent = () => {
 
         // Basic frontend validation
         if (!formData.name || !formData.email || !formData.message) {
-            setStatus({ ...status, error: 'Please fill in all required fields.' });
+            setStatus({ loading: false, success: false, error: 'Please fill in all required fields.' });
             return;
         }
+        const mailOptions = {
+            from: "riteshbhende57@gmail.com",
+            to: "jagdishbabalsure89@gmail.com",
+            subject: "New Contact Form Message",
+            text: formData.message
+        };
 
         setStatus({ loading: true, success: false, error: null });
 
         try {
-            // 1. Generate reCAPTCHA Token
-            if (!executeRecaptcha) {
-                // Check if we can wait a bit or if it's a configuration issue
-                const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
-                if (!siteKey) {
-                    throw new Error('reCAPTCHA configuration missing (Site Key). Please check your .env file.');
-                }
-                throw new Error('reCAPTCHA security service is still loading. Please wait a few seconds and try again.');
-            }
-            const recaptchaToken = await executeRecaptcha('contact_form_submit');
-
-            // 2. Secure Email via Firebase Cloud Function (Production Ready)
-            // Token is verified on the backend before the email is sent.
-            const response = await fetch('https://us-central1-nira-55d6c.cloudfunctions.net/sendContactEmail', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
+            // Send Email using Brevo API directly
+            const response = await axios.post(
+                'https://api.brevo.com/v3/smtp/email',
+                {
+                    sender: {
+                        name: 'NIRA Website Form',
+                        email: mailOptions.from
+                    },
+                    to: [
+                        {
+                            email: mailOptions.to,
+                            name: 'Jagdish Babalsure'
+                        }
+                    ],
+                    replyTo: {
+                        email: formData.email,
+                        name: formData.name
+                    },
+                    subject: mailOptions.subject,
+                    htmlContent: `
+                        <html>
+                            <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+                                <div style="max-width: 600px; margin: 0 auto; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
+                                    <h2 style="color: #FFB32F; margin-top: 0;">New Contact Request</h2>
+                                    <p style="margin-bottom: 25px;">You have received a new message from your website contact form.</p>
+                                    
+                                    <div style="background: #f9f9f9; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                                        <p style="margin: 5px 0;"><strong>From Name:</strong> ${formData.name}</p>
+                                        <p style="margin: 5px 0;"><strong>From Email:</strong> ${formData.email}</p>
+                                        <p style="margin: 5px 0;"><strong>Subject:</strong> ${mailOptions.subject}</p>
+                                    </div>
+                                    
+                                    <div style="margin-bottom: 25px;">
+                                        <h3 style="border-bottom: 1px solid #eee; padding-bottom: 5px;">Message Details:</h3>
+                                        <p style="white-space: pre-wrap;">${mailOptions.text}</p>
+                                    </div>
+                                    
+                                    <hr style="border: 0; border-top: 1px solid #eee;" />
+                                    <p style="font-size: 12px; color: #888;">This email was sent via NIRA Industries website. You can reply directly to this email to contact the user.</p>
+                                </div>
+                            </body>
+                        </html>
+                    `
                 },
-                body: JSON.stringify({
-                    name: formData.name,
-                    email: formData.email,
-                    subject: formData.subject || 'NIRA Contact Form',
-                    message: formData.message,
-                    recaptchaToken: recaptchaToken
-                }),
-            });
+                {
+                    headers: {
+                        'accept': 'application/json',
+                        'api-key': import.meta.env.VITE_BREVO_API_KEY,
+                        'x-sib-api-key': import.meta.env.VITE_BREVO_API_KEY,
+                        'content-type': 'application/json'
+                    }
+                }
+            );
 
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.message || 'Failed to send message via secure server.');
+            if (response.status === 201 || response.status === 200) {
+                setStatus({ loading: false, success: true, error: null });
+                setFormData({ name: '', email: '', subject: '', message: '', honeypot: '' });
+                setTimeout(() => setStatus(prev => ({ ...prev, success: false })), 5000);
+            } else {
+                throw new Error('Failed to send message via Brevo.');
             }
 
-            setStatus({ loading: false, success: true, error: null });
-            setFormData({ name: '', email: '', subject: '', message: '', honeypot: '' });
-            setTimeout(() => setStatus(prev => ({ ...prev, success: false })), 5000);
         } catch (err) {
             console.error('Detailed Contact Form Error:', err);
+            // Handle specific Brevo error messages
+            const errorMsg = err.response?.data?.message || err.message || 'Service unavailable.';
             setStatus({
                 loading: false,
                 success: false,
-                error: err.message || 'Service unavailable. Please check the browser console for details.'
+                error: errorMsg === 'Key not found'
+                    ? 'Brevo API Key error: Please use a v3 API Key (not SMTP key) from the Brevo dashboard.'
+                    : errorMsg
             });
         }
     };
@@ -201,7 +229,7 @@ const ContactContent = () => {
                                     <input
                                         type="text"
                                         name="name"
-                                        placeholder="Jagdish Babalsure"
+                                        placeholder="Full Name"
                                         className="form-input"
                                         value={formData.name}
                                         onChange={handleChange}
@@ -213,7 +241,7 @@ const ContactContent = () => {
                                     <input
                                         type="email"
                                         name="email"
-                                        placeholder="jagdishbabalsure@gmail.com"
+                                        placeholder="email@example.com"
                                         className="form-input"
                                         value={formData.email}
                                         onChange={handleChange}
@@ -225,7 +253,7 @@ const ContactContent = () => {
                                     <input
                                         type="text"
                                         name="subject"
-                                        placeholder="Project Inquiry"
+                                        placeholder="Subject"
                                         className="form-input"
                                         value={formData.subject}
                                         onChange={handleChange}
@@ -388,11 +416,5 @@ const ContactContent = () => {
         </div >
     );
 };
-
-const Contact = () => (
-    <GoogleReCaptchaProvider reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}>
-        <ContactContent />
-    </GoogleReCaptchaProvider>
-);
 
 export default Contact;

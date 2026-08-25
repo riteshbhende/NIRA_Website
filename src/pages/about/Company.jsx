@@ -360,7 +360,7 @@ const Company = () => {
                             OUR <span style={{ color: 'var(--primary-color)' }}>VISION</span>
                         </h2>
                         <p style={{ fontSize: '1rem', color: '#555', lineHeight: '1.8', fontWeight: '400' }}>
-                            To be a trusted leader in precision manufacturing, driven by quality, innovation, continuous improvement, and sustainable growth.
+                            We shall be a world-class engineering company operating in multiple domains, serving the needs of customers across diverse sectors to achieve sustainable multi-fold growth.
                         </p>
                     </motion.div>
 
@@ -399,7 +399,7 @@ const Company = () => {
                             OUR <span style={{ color: 'var(--primary-color)' }}>MISSION</span>
                         </h2>
                         <p style={{ fontSize: '1rem', color: '#555', lineHeight: '1.8', fontWeight: '500' }}>
-                            To deliver precision-engineered components through advanced manufacturing and digital integration, ensuring consistent quality, customer satisfaction, and long-term value.
+                            Our mission is to provide exceptional value to our customers by being a total solution provider in engineering products and services. We are committed to long-term sustainable growth.
                         </p>
                     </motion.div>
                 </div>
@@ -440,49 +440,7 @@ const Company = () => {
                 </div>
             </section>
 
-            {/* 7. Our Policies */}
-            <section style={styles.policies}>
-                <div style={styles.meetTeamOverlay} />
-                <motion.div
-                    initial={{ opacity: 0, y: 40 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8 }}
-                    style={{ position: 'relative', zIndex: 10 }}
-                >
-                    <h2 style={{ fontSize: '2.5rem', fontWeight: '300', letterSpacing: '0.2em', textAlign: 'center', marginBottom: '4rem', color: '#111' }}>
-                        OUR POLICIES
-                    </h2>
-                    <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '3rem' }}>
-                        <motion.div
-                            className="policy-card"
-                            whileHover={{ y: -10, boxShadow: '0 20px 40px rgba(0,0,0,0.1)', borderColor: 'var(--primary-color)' }}
-                            style={{ backgroundColor: '#fff', padding: '2.5rem', borderRadius: '8px', border: '1px solid transparent', boxShadow: '0 10px 20px rgba(0,0,0,0.02)', transition: 'all 0.3s ease' }}
-                        >
-                            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#111', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                <div style={{ width: '8px', height: '24px', backgroundColor: 'var(--primary-color)' }} />
-                                SPECIAL HEALTHCARE LEAVES
-                            </h3>
-                            <p style={{ color: '#666', fontSize: '0.95rem', lineHeight: '1.8' }}>
-                                At NIRA Industries, we respect and support the well-being of our employees. To promote a healthy and inclusive workplace, we offer special healthcare leave for women employees, recognizing their unique needs while balancing professional and personal responsibilities.
-                            </p>
-                        </motion.div>
-                        <motion.div
-                            className="policy-card"
-                            whileHover={{ y: -10, boxShadow: '0 20px 40px rgba(0,0,0,0.1)', borderColor: 'var(--primary-color)' }}
-                            style={{ backgroundColor: '#fff', padding: '2.5rem', borderRadius: '8px', border: '1px solid transparent', boxShadow: '0 10px 20px rgba(0,0,0,0.02)', transition: 'all 0.3s ease' }}
-                        >
-                            <h3 style={{ fontSize: '1.25rem', fontWeight: '800', color: '#111', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                <div style={{ width: '8px', height: '24px', backgroundColor: 'var(--primary-color)' }} />
-                                WORK-LIFE BALANCE
-                            </h3>
-                            <p style={{ color: '#666', fontSize: '0.95rem', lineHeight: '1.8' }}>
-                                We believe that employee well-being is essential for sustained performance. NIRA Industries promotes a healthy work-life balance through supportive leave policies and a positive work environment, enabling employees to perform effectively and grow with the organization.
-                            </p>
-                        </motion.div>
-                    </div>
-                </motion.div>
-            </section>
+
 
             {/* Join Our Team CTA */}
             <section style={{

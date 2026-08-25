@@ -20,7 +20,7 @@ import Automotive from './pages/segments/Automotive';
 import Agriculture from './pages/segments/Agriculture';
 import CommercialVehicles from './pages/segments/CommercialVehicles';
 import Construction from './pages/segments/Construction';
-import MaterialHandling from './pages/segments/MaterialHandling';
+import InfrastructureProject from './pages/segments/InfrastructureProject';
 import Defence from './pages/segments/Defence';
 
 // Technology Pages
@@ -93,7 +93,7 @@ const AppContent = () => {
           <Route path="/segments/agriculture" element={<PublicLayout><Agriculture /></PublicLayout>} />
           <Route path="/segments/commercial-vehicles" element={<PublicLayout><CommercialVehicles /></PublicLayout>} />
           <Route path="/segments/construction" element={<PublicLayout><Construction /></PublicLayout>} />
-          <Route path="/segments/material-handling" element={<PublicLayout><MaterialHandling /></PublicLayout>} />
+          <Route path="/segments/infrastructure-project" element={<PublicLayout><InfrastructureProject /></PublicLayout>} />
           <Route path="/segments/defence" element={<PublicLayout><Defence /></PublicLayout>} />
 
           {/* Technology Submenu */}

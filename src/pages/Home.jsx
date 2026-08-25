@@ -35,60 +35,6 @@ const Counter = ({ from, to }) => {
     return <motion.span ref={ref}>{rounded}</motion.span>;
 };
 
-const TypingText = ({ texts }) => {
-    const [index, setIndex] = useState(0);
-    const [subIndex, setSubIndex] = useState(0);
-    const [reverse, setReverse] = useState(false);
-    const [blink, setBlink] = useState(true);
-
-    // Typing speed logic
-    useEffect(() => {
-        if (subIndex === texts[index].length + 1 && !reverse) {
-            setTimeout(() => setReverse(true), 2000);
-            return;
-        }
-
-        if (subIndex === 0 && reverse) {
-            setReverse(false);
-            setIndex((prev) => (prev + 1) % texts.length);
-            return;
-        }
-
-        const timeout = setTimeout(() => {
-            setSubIndex((prev) => prev + (reverse ? -1 : 1));
-        }, reverse ? 75 : 150);
-
-        return () => clearTimeout(timeout);
-    }, [subIndex, index, reverse, texts]);
-
-    // Blinking cursor
-    useEffect(() => {
-        const timeout2 = setTimeout(() => {
-            setBlink((prev) => !prev);
-        }, 500);
-        return () => clearTimeout(timeout2);
-    }, [blink]);
-
-    return (
-        <span style={{
-            color: 'var(--accent-color)',
-            fontWeight: '700',
-            display: 'inline-grid',
-            textAlign: 'left',
-            verticalAlign: 'bottom'
-        }}>
-            {/* Hidden shell to reserve the max width */}
-            <span style={{ gridArea: '1/1', visibility: 'hidden', whiteSpace: 'nowrap' }}>
-                {texts.reduce((a, b) => a.length > b.length ? a : b)}
-            </span>
-            {/* Visible typing text */}
-            <span style={{ gridArea: '1/1', whiteSpace: 'nowrap' }}>
-                {`${texts[index].substring(0, subIndex)}`}
-                <span style={{ opacity: blink ? 1 : 0, color: 'var(--accent-color)' }}>|</span>
-            </span>
-        </span>
-    );
-};
 
 const HeaderReveal = ({ text, color = '#111', fontWeight = '300' }) => {
     const words = text.split(" ");
@@ -339,7 +285,7 @@ const Home = () => {
                         style={{ maxWidth: '900px', margin: '0 auto', textAlign: 'center' }}
                     >
                         <h1 style={{ fontSize: 'clamp(2rem, 8vw, 5.5rem)', marginTop: '3rem', marginBottom: '2rem', lineHeight: '1.2', fontWeight: '300', height: 'auto', minHeight: '1.2em' }}>
-                            Delivering <TypingText texts={["Excellence", "Precision", "Innovation", "Quality"]} /> <br className="mobile-hide" /> in Manufacturing
+                            Delivering <span style={{ color: 'var(--accent-color)', fontWeight: '700' }}>Excellence</span> <br className="mobile-hide" /> in Manufacturing
                         </h1>
                         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }} className="hero-btns">
                             <Link to="/products">
@@ -515,11 +461,11 @@ const Home = () => {
                     <div className="grid grid-3" style={{ gap: '4rem 2.5rem' }}>
                         {[
                             { title: 'AUTOMOTIVE SECTOR', src: '/images/segments/AUTOMATIVE.avif' },
-                            { title: 'AGRICULTURE & TURF CARE', src: '/images/segments/AGRICULTURE & TURF CARE.jpg.jpeg' },
-                            { title: 'COMMERCIAL VEHICLES', src: '/images/segments/commercial vehical.png' },
                             { title: 'CONSTRUCTION EQUIPMENT', src: '/images/segments/CONSTRUCTION EQUIPMENT.jpeg' },
-                            { title: 'MATERIAL HANDLING', src: '/images/segments/Material_handling.jpeg' },
-                            { title: 'DEFENCE SECTOR', src: '/images/segments/Defence sector.jpeg' }
+                            { title: 'DEFENCE SECTOR', src: '/images/segments/Defence sector.jpeg' },
+                            { title: 'INFRASTRUCTURE PROJECT', src: '/images/segments/Infrastructure project.jpg' },
+                            { title: 'AGRICULTURE & TURF CARE', src: '/images/segments/AGRICULTURE & TURF CARE.jpg.jpeg' },
+                            { title: 'COMMERCIAL VEHICLES', src: '/images/segments/Commercial Vehicle.jpeg' }
                         ].map((sector, idx) => (
                             <motion.div
                                 key={idx}

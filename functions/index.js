@@ -12,13 +12,13 @@ const db = admin.firestore();
  * Cloud Function to securely send contact emails using Resend.
  * Includes reCAPTCHA v3 verification and rate limiting.
  */
-exports.sendContactEmail = functions.runWith({ 
+exports.sendContactEmail = functions.runWith({
   secrets: ["RESEND_API_KEY", "RECAPTCHA_SECRET_KEY"],
-  memory: "256MB" 
+  memory: "256MB"
 }).https.onRequest((req, res) => {
   return cors(req, res, async () => {
     if (req.method !== "POST") {
-      return res.status(405).json({ message: "Method Not Allowed" });
+      return res.status(405).json({ message: "Method Not do it this  Allowed" });
     }
 
     const { name, email, subject, message, recaptchaToken, attachment } = req.body;
@@ -46,7 +46,7 @@ exports.sendContactEmail = functions.runWith({
     // 2. Rate Limiting (IP-Based & Global)
     const now = Date.now();
     const oneMinute = 60 * 1000;
-    
+
     try {
       const ipRef = db.collection("rate_limits").doc(`ip_${clientIp.replace(/\./g, "_")}`);
       const globalRef = db.collection("rate_limits").doc("global");
@@ -78,7 +78,7 @@ exports.sendContactEmail = functions.runWith({
 
     try {
       const resend = new Resend(process.env.RESEND_API_KEY);
-      
+
       const emailOptions = {
         from: "NIRA Contact <onboarding@resend.dev>",
         to: ["jagdishbabalsure89@gmail.com"],

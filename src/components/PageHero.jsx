@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 
 const PageHero = ({ path, backgroundImage, backgroundPosition = 'center' }) => {
     return (
@@ -50,18 +51,48 @@ const PageHero = ({ path, backgroundImage, backgroundPosition = 'center' }) => {
                     alignItems: 'center',
                     rowGap: '0.25rem'
                 }} className="breadcrumb-container">
-                    {path.map((item, index) => (
-                        <div key={index} style={{ display: 'flex', alignItems: 'center' }}>
-                            {index > 0 && <span className="breadcrumb-separator" style={{ margin: '0 8px', color: '#666', fontSize: '0.8rem' }}>&gt;</span>}
-                            <span style={{
-                                color: index === path.length - 1 ? 'var(--primary-color)' : 'inherit',
-                                fontWeight: index === path.length - 1 ? '700' : '500',
-                                whiteSpace: index === path.length - 1 ? 'normal' : 'nowrap'
-                            }}>
-                                {item}
-                            </span>
-                        </div>
-                    ))}
+                    {path.map((item, index) => {
+                        const isLast = index === path.length - 1;
+                        let linkTo = null;
+
+                        if (!isLast) {
+                            if (item === 'Home') linkTo = '/';
+                            else if (item === 'About Us') linkTo = '/about/company';
+                            else if (item === 'Careers') linkTo = '/careers';
+                            else if (item === 'Industry Segments') linkTo = '/segments/automotive';
+                            else if (item === 'Technology') linkTo = '/technology/infrastructure';
+                            else if (item === 'Products') linkTo = '/products';
+                            else linkTo = '/'; // fallback
+                        }
+
+                        return (
+                            <div key={index} style={{ display: 'flex', alignItems: 'center' }}>
+                                {index > 0 && <span className="breadcrumb-separator" style={{ margin: '0 8px', color: '#666', fontSize: '0.8rem' }}>&gt;</span>}
+                                {linkTo ? (
+                                    <Link to={linkTo} style={{
+                                        color: 'inherit',
+                                        textDecoration: 'none',
+                                        fontWeight: '500',
+                                        cursor: 'pointer',
+                                        whiteSpace: 'nowrap'
+                                    }}
+                                        onMouseEnter={(e) => e.target.style.color = 'var(--primary-color)'}
+                                        onMouseLeave={(e) => e.target.style.color = 'inherit'}
+                                    >
+                                        {item}
+                                    </Link>
+                                ) : (
+                                    <span style={{
+                                        color: isLast ? 'var(--primary-color)' : 'inherit',
+                                        fontWeight: isLast ? '700' : '500',
+                                        whiteSpace: isLast ? 'normal' : 'nowrap'
+                                    }}>
+                                        {item}
+                                    </span>
+                                )}
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
 
